@@ -19,13 +19,13 @@ npm install
 node server.cjs
 ```
 
-Depois abra o endereço mostrado no terminal.
+Depois abra o endereço mostrado no terminal. O manual completo está em [LEIA-ME.md](LEIA-ME.md) e a API em [API.md](API.md).
 
 ### Jogar com amigos pela internet
 
 No Windows, dê dois cliques em `jogar-com-amigos.cmd`. Ele abre a mesa e um link `https://….lhr.life` (localhost.run, grátis e sem conta) para mandar aos amigos. O link muda a cada vez e some quando você fecha a janela. Quem entra por ele conta como visitante da internet: não assume mesas antigas e tem o próprio limite de tentativas de login.
 
-Em outros sistemas: `ssh -R 80:127.0.0.1:3211 nokey@localhost.run` com o servidor rodando. A porta 3211 serve para qualquer túnel (Cloudflare Tunnel, Tailscale Funnel etc.). O manual completo está em [LEIA-ME.md](LEIA-ME.md) e a API em [API.md](API.md).
+Em outros sistemas: `ssh -R 80:127.0.0.1:3211 nokey@localhost.run` com o servidor rodando. A porta 3211 serve para qualquer túnel (Cloudflare Tunnel, Tailscale Funnel etc.).
 
 ## Testes
 

@@ -40,6 +40,11 @@ let users
 const sessions=new Map(),attempts=new Map()
 const derive=(pass,salt)=>new Promise((ok,no)=>crypto.scrypt(pass,salt,64,(e,h)=>e?no(e):ok(h)))
 function check(test,error='Ação não permitida'){if(!test)throw new Error(error)}
+// Pedidos do túnel (Cloudflare) chegam por uma porta própria, só em 127.0.0.1.
+// Eles vêm da internet: nunca contam como "neste computador", e o IP real vem no cabeçalho do Cloudflare.
+const TUNNEL_PORT=Number(process.env.TUNNEL_PORT)||3211
+const isLocal=req=>!req.tunnel&&req.socket.remoteAddress==='127.0.0.1'
+const clientIp=req=>req.tunnel?String(req.headers['cf-connecting-ip']||'túnel'):req.socket.remoteAddress
 const handler=async(req,res)=>{
  const send=(obj,status=200)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
  try{
@@ -51,7 +56,7 @@ const handler=async(req,res)=>{
  return fs.createReadStream(assets[p]).on('error',()=>res.destroy()).pipe(res)}
  const post=req.method==='POST'
  check(post||req.method==='GET')
- if(post)check(req.headers['content-type']==='application/json'&&(!req.headers.origin||req.headers.origin==='http://'+req.headers.host))
+ if(post)check(req.headers['content-type']==='application/json'&&(!req.headers.origin||req.headers.origin===(req.tunnel?'https://':'http://')+req.headers.host))
  const chunks=[];let size=0
  for await(const chunk of req){size+=chunk.length;check(size<=(p==="/restore"?65000000:p.startsWith("/s/")?11500000:180000),'Ficha muito longa');chunks.push(chunk)}
  const a=post?JSON.parse(Buffer.concat(chunks).toString()):{}
@@ -60,7 +65,7 @@ const handler=async(req,res)=>{
  const user=session?.until>Date.now()?session.user:null
  if(p==='/auth'&&post){
  if(a.action==='logout'){sessions.delete(sid);return send({})}
- const ip=req.socket.remoteAddress
+ const ip=clientIp(req)
  const times=(attempts.get(ip)||[]).filter(t=>Date.now()-t<60000)
  check(times.length<15,'Aguarde um minuto');attempts.set(ip,[...times,Date.now()])
  const login=clean(a.login,24)
@@ -74,7 +79,7 @@ const handler=async(req,res)=>{
  u={login,salt,hash:hash.toString('hex')};users.push(u);write('users.json',users)
  }else check(u&&crypto.timingSafeEqual(hash,Buffer.from(u.hash,'hex')),'Nome ou senha incorretos')
  const id=key();sessions.set(id,{user:u.login,until:Date.now()+86400000})
- res.setHeader('Set-Cookie','darkus='+id+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400')
+ res.setHeader('Set-Cookie','darkus='+id+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=86400'+(req.tunnel?'; Secure':''))
  return send({user:u.login})
  }
  if(!user)return send({error:'Entre na sua conta'},401)
@@ -129,7 +134,7 @@ const handler=async(req,res)=>{
  if(!fs.existsSync(file))return send({error:'Mesa não encontrada'},404)
  const s=read(file)
  if(!s.gm){
- if(req.socket.remoteAddress!=='127.0.0.1'||a.action!=='claim')return send({error:'Mesa antiga. O responsável deve assumir a mesa neste computador.',claim:req.socket.remoteAddress==='127.0.0.1'},403)
+ if(!isLocal(req)||a.action!=='claim')return send({error:'Mesa antiga. O responsável deve assumir a mesa neste computador.',claim:isLocal(req)},403)
  vault.remember(file,s,'Antes de assumir mesa antiga',user)
  Object.assign(s,{gm:user,members:[],public:false,invite:key(),title:s.title||'Ruínas do Sol',edition:s.edition||'5e'})
  for(const t of s.party)t.owner=user
@@ -247,7 +252,10 @@ const handler=async(req,res)=>{
  send({sessionTools:require("./session-tools.cjs").view(file,user,s,seeAll),serverTime:Date.now(),...adv.visible(s,seeAll,user,hidden),...lendas.view(s,seeAll,user),tv,turnKey:s.turnKey,pending:require('./rounds.cjs').view(s,seeAll,user),offers:require('./aid').visible(s,user,seeAll,hidden),party,user,gm:seeAll,edition:s.edition||"5e",log:require('./session-tools.cjs').history(s.log,tv?'':user),title:s.title,map:s.map,fog:[...mask],public:s.public,turn:party.some(t=>t.id===s.turn)?s.turn:undefined,invite:chief&&!tv?s.invite:undefined,lan})
  }catch(e){if(process.env.DEBUG&&e.constructor!==Error)console.error(e);send({error:e.constructor===Error?e.message:'Pedido inválido'},400)}
 }
-if(require.main===module)for(const address of ['127.0.0.1',lan].filter(Boolean))http.createServer(handler).listen(3210,address,()=>console.log('Abra http://'+address+':3210'))
+if(require.main===module){
+ for(const address of ['127.0.0.1',lan].filter(Boolean))http.createServer(handler).listen(3210,address,()=>console.log('Abra http://'+address+':3210'))
+ http.createServer((req,res)=>{req.tunnel=true;return handler(req,res)}).listen(TUNNEL_PORT,'127.0.0.1')
+}
 module.exports=handler
 
 

@@ -220,11 +220,11 @@ Os livros das pastas Downloads\D&D e BibliotecaElfica serviram de referência. N
 - [x] Animar chuva, neve, tempestades com relâmpagos, neblina, cinzas e folhas sobre o mapa.
 - [x] Animar água, lava e fogo presos a casas específicas do mapa: as casas de água e lava do bloco 5 ondulam e brilham.
 - [x] Simular alvorecer, dia, entardecer e noite.
-- [ ] Sombras dinâmicas a partir das paredes e fontes de luz.
+- [x] Sombras dinâmicas a partir das paredes e fontes de luz (o mestre vê a sombra; os jogadores não veem o que está nela).
 - [x] Animar ataques e magias no mapa e permitir que o mestre conduza a câmera: golpe, flecha, raio, área e cura voam de quem age até o alvo, com cor pelo tipo de dano. "Chamar a atenção" leva a tela de todos para um ponto (cada um pode desligar).
 - [x] Permitir a destruição de elementos do cenário: paredes e portas derrubadas viram escombros (terreno difícil).
 
-**Ficou faltando:** sombras projetadas a partir das paredes (hoje a escuridão do bloco 5 só esconde casas) e objetos do cenário com PV próprios.
+**Ficou faltando:** objetos do cenário com PV próprios e penumbra (luz fraca) em volta das luzes.
 
 ## 18. Construção de mundos
 

@@ -12,12 +12,12 @@ function paintAtlas(s){
  canvas.width=1480;canvas.height=1480/1.5
  const g=canvas.getContext('2d')
  g.strokeStyle='#ffffff48';g.lineWidth=1.3;g.fillStyle=s.gm?'#0a192990':'#0a1929'
- const fog=new Set(s.fog)
+ const fog=new Set(s.fog),shade=new Set(s.shade||[])
  for(let i=0;i<216;i++){
  const [u,v]=Cartography.point(i%18,Math.floor(i/18),e)
  g.beginPath()
  for(const [dx,dy] of [[0,-2],[1,-1],[1,1],[0,2],[-1,1],[-1,-1]])g.lineTo(u*canvas.width+40*dx,v*canvas.height+80*dy/3)
- g.closePath();if(fog.has(i))g.fill();if(board.classList.contains('grid'))g.stroke()
+ g.closePath();if(fog.has(i))g.fill();else if(shade.has(i)){g.save();g.fillStyle='#03060d80';g.fill();g.restore()}if(board.classList.contains('grid'))g.stroke()
  }
  board.querySelectorAll('.token').forEach((t,i)=>positionGrid(t,s.party[i].x,s.party[i].y,e))
  }

@@ -28,13 +28,24 @@ const Cartography=(()=>{
  }
  return false
  }
+ // Luzes do mapa e luzes carregadas pelas peças. A luz não atravessa paredes nem portas fechadas.
+ const lightsOf=s=>[...(s.ext?.lights||[]),...s.party.filter(t=>t.light>0&&t.hp>0).map(t=>({x:t.x,y:t.y,r:t.light}))]
+ const litBy=(lights,p,e)=>lights.some(L=>dist(L,p,e)<=L.r&&!obstructed(L,p,e,false))
+ // Sombra para o mestre: casas que nenhuma luz alcança num mapa no escuro (sem contar a visão no escuro de cada um).
+ function shade(s){
+ const e=s.ext,out=new Set()
+ if(!e?.dark)return out
+ const lights=lightsOf(s)
+ for(let i=0;i<216;i++)if(!litBy(lights,{x:i%18,y:Math.floor(i/18)},e))out.add(i)
+ return out
+ }
  function mask(s,user,gm){
  const e=s.ext,blocked=new Set(s.fog)
  if(gm||!e?.radius&&!e?.dark)return blocked
  const party=s.party.filter(t=>t.owner===user),radius=e.radius||24
  // No escuro, só se vê o que está iluminado (luzes do mapa e luzes carregadas) ou ao alcance da visão no escuro.
- const lights=[...(e.lights||[]),...s.party.filter(t=>t.light>0&&t.hp>0).map(t=>({x:t.x,y:t.y,r:t.light}))]
- const lit=p=>!e.dark||lights.some(L=>dist(L,p,e)<=L.r&&!obstructed(L,p,e,false))||party.some(t=>t.dv>0&&dist(t,p,e)<=Math.round(t.dv/1.5))
+ const lights=lightsOf(s)
+ const lit=p=>!e.dark||litBy(lights,p,e)||party.some(t=>t.dv>0&&dist(t,p,e)<=Math.round(t.dv/1.5))
  for(let i=0;i<216;i++){
  const p={x:i%18,y:Math.floor(i/18)}
  if(!party.some(t=>dist(t,p,e)<=radius&&!obstructed(t,p,e,false))||!lit(p))blocked.add(i)
@@ -72,6 +83,6 @@ const Cartography=(()=>{
  }
  return cells
  }
- return {point,dist,locate,hex,mask,obstructed,area,SHAPES}
+ return {point,dist,locate,hex,mask,shade,obstructed,area,SHAPES}
 })()
 if(typeof module!=='undefined')module.exports=Cartography

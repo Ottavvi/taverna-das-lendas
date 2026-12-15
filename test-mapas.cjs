@@ -84,7 +84,14 @@ async function run(){
  assert.ok(find(st,'Morcego'),'visão no escuro de 18 m (12 casas) alcança o morcego a 7 casas')
  await ana(room,{action:'lendasSenses',id:id('Ana'),light:0,dv:6})
  assert.ok(!find(await ana(room),'Morcego'),'com 6 m de visão no escuro, não')
- console.log('OK · escuridão, tocha, luz no mapa e visão no escuro')
+ // Sombra: só o mestre recebe, e a luz do mapa clareia em volta
+ await gm(room,{action:'lendasLight',cell:3+18*8,r:3})
+ st=await gm(room)
+ assert.ok(st.shade.length<216&&!st.shade.includes(3+18*8),'a luz do mapa tira a sombra em volta')
+ assert.ok(st.shade.includes(17),'longe da luz continua na sombra')
+ assert.equal((await ana(room)).shade,undefined,'jogador não recebe a sombra')
+ await gm(room,{action:'lendasLight',cell:3+18*8})
+ console.log('OK · escuridão, tocha, luz no mapa e visão no escuro e sombra do mestre')
 
  // Anotações
  await ana(room,{action:'lendasPin',x:1,y:1,text:'Marcas de garra'})

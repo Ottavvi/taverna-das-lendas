@@ -141,6 +141,14 @@ assert.equal(geom.area(center,1,{}).length,9)
 assert.equal(geom.area(center,1,{grid:'Hexagonal'}).length,7)
 assert.equal(geom.area(center,1,{},[76]).length,0)
 assert.ok(!geom.area(center,3,{blocks:[{cell:77,type:'wall'}]}).includes(78))}
+// Sombra projetada por parede: a luz em (2,5) não passa da parede em (5,5)
+{const sh=geom.shade({ext:{dark:true,lights:[{x:2,y:5,r:6}],blocks:[{cell:5+18*5,type:'wall'}]},party:[]})
+assert.ok(!sh.has(2+18*5)&&!sh.has(4+18*5),'antes da parede, iluminado')
+assert.ok(sh.has(6+18*5)&&sh.has(7+18*5),'atrás da parede, sombra')
+assert.ok(!sh.has(2+18*3),'para o outro lado a luz chega')
+assert.ok(sh.has(15+18*5),'fora do alcance, sombra')
+assert.equal(geom.shade({ext:{dark:false,lights:[]},party:[]}).size,0,'mapa claro não tem sombra')
+assert.equal(geom.shade({ext:{dark:true},party:[{x:9,y:9,light:2,hp:5}]}).has(9+18*9),false,'tocha carregada ilumina')}
 for(const grid of ['Hexagonal','Quadrada']){
  for(let y=0;y<12;y++)for(let x=0;x<18;x++){
  const pos=geom.point(x,y,{grid})

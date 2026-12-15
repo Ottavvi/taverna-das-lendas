@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
+const crypto=require('node:crypto'),os=require('node:os')
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'darkus-recovery-'))
+process.chdir(dir)
+let vault=require('./archive.cjs')
+const file='1234567890123456.json',ids=[crypto.randomUUID(),crypto.randomUUID()]
+const s={title:'Aurora',gm:'gm',members:['p'],public:true,assistants:['p'],invite:'old',blocked:[],
+ party:[{name:'Lua',fields:{level:5},notes:'anotações'}],log:[['p','reservado',1,20,'x',{audience:['p']}]],
+ journal:[{type:'Capítulo',title:'Ruínas',text:'história'}],ext:{image:ids[0],scenes:[{options:{image:ids[1]}}]}}
+const read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
+for(const id of ids)fs.writeFileSync(id+'.map',id)
+fs.writeFileSync(file,JSON.stringify(s))
+vault.remember(file,s,'Antes da edição','gm')
+const pkg=vault.archive(s)
+assert.ok(!pkg.data.includes('reservado'))
+fs.writeFileSync(file+'.tmp','{')
+fs.writeFileSync('history-'+file+'.gz.tmp','interrompido')
+delete require.cache[require.resolve('./archive.cjs')]
+vault=require('./archive.cjs')
+assert.deepEqual(read(file),s)
+const previous=vault.version(file,vault.versions(file)[0].id)
+assert.deepEqual(previous,s)
+for(const id of ids)fs.renameSync(id+'.map',id+'.original')
+const copy=read(vault.restore(pkg,'gm').id+'.json')
+assert.equal(copy.public,false)
+assert.notEqual(copy.invite,s.invite)
+assert.deepEqual(copy.members,[])
+assert.deepEqual(copy.assistants,[])
+for(const key of ['party','journal','ext'])assert.deepEqual(copy[key],s[key])
+for(const id of ids)assert.equal(fs.readFileSync(id+'.map','utf8'),id)
+assert.deepEqual(read(file),s)
+console.log('OK · temporários incompletos ignorados, histórico reaberto, mapas e campanha restaurados em cópia privada')

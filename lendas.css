@@ -1,0 +1,203 @@
+/* Taverna das Lendas · recursos novos */
+
+/* Clima e luz sobre o mapa */
+#lendasSky,#lendasTint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit}
+#lendasTint{--strength:1;transition:background .8s,backdrop-filter .8s}
+#lendasTint.time-dawn{background:linear-gradient(180deg,rgb(255 160 120 / calc(.22 * var(--strength))),rgb(120 90 160 / calc(.12 * var(--strength))))}
+#lendasTint.time-dusk{background:linear-gradient(180deg,rgb(255 110 40 / calc(.25 * var(--strength))),rgb(60 20 70 / calc(.3 * var(--strength))))}
+#lendasTint.time-night{background:radial-gradient(ellipse at 50% 45%,rgb(10 20 60 / calc(.25 * var(--strength))),rgb(2 6 25 / calc(.62 * var(--strength))))}
+#lendasTint.kind-storm{box-shadow:inset 0 0 120px rgb(10 15 30 / .55)}
+#lendasTint.kind-fog{backdrop-filter:blur(calc(.6px * var(--strength))) saturate(.8)}
+#lendasTint.kind-snow{background-color:rgb(220 235 255 / calc(.06 * var(--strength)))}
+#lendasTint.kind-ash{box-shadow:inset 0 -80px 120px rgb(255 80 20 / calc(.18 * var(--strength)))}
+#board>.token{z-index:2}
+
+/* Avisos acima do mapa */
+#lendasBanner{display:flex;flex-direction:column;gap:6px}
+#lendasBanner p{margin:0}
+#lendasBanner:empty{display:none}
+.lendasChips{font-size:.88em;color:#f3d9b0;background:#3a2414b3;border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.lendasXOn{display:flex;align-items:center;gap:10px;background:#5a1712;border:1px solid #c0503a;color:#ffe9e1;border-radius:8px;padding:8px 12px;font-weight:600}
+button.lendasX{border-color:#b44a36;color:#ffd8cc;background:linear-gradient(#4a1a12,#30100b)}
+button.lendasX:hover{background:#6b2216}
+
+/* Componentes dos painéis */
+.lendasOdds{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:10px 0}
+.lendasOdds>div{background:#00000038;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.lendasOdds small{display:block;opacity:.8;font-size:.8em}
+.lendasOdds strong{font-size:1.35em;color:var(--gold)}
+.lendasList .row{align-items:center;border-bottom:1px solid #ffffff14;padding:4px 0}
+.lendasWarn{color:#ffb38a}
+.lendasMoment{margin:10px 0;padding:8px 14px;border-left:3px solid var(--gold);background:#00000030;border-radius:0 8px 8px 0}
+.lendasMoment p{margin:0 0 4px;font-style:italic}
+.lendasMoment.pending{border-left-style:dashed;opacity:.8}
+.lendasMemorial{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0}
+.lendasMemorial article{background:linear-gradient(#2a1c14,#1a110c);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.lendasMemorial img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:block;margin:0 auto 6px;filter:grayscale(.5)}
+.lendasMemorial strong{display:block;font-family:var(--display,Georgia);color:var(--gold)}
+.lendasMemorial small{display:block;opacity:.8}
+.lendasMemorial p{font-style:italic;margin:6px 0}
+.lendasTable{width:100%;border-collapse:collapse;font-size:.9em;margin:8px 0}
+.lendasTable th,.lendasTable td{border-bottom:1px solid #ffffff1c;padding:5px 6px;text-align:left}
+.lendasTable th{color:var(--gold);font-weight:600}
+.lendasBars{display:flex;gap:10px;align-items:flex-end;height:90px;margin:10px 0}
+.lendasBars>div{flex:1;display:flex;flex-direction:column-reverse;align-items:center;height:100%;gap:2px}
+.lendasBars i{display:block;width:100%;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px}
+.lendasMe{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0000002e}
+.lendasNow{color:#9ff0a8;font-weight:700;margin:6px 0 0}
+.lendasTurn dt,.lendasGloss dt{color:var(--gold);font-weight:600;margin-top:8px}
+.lendasTurn dd,.lendasGloss dd{margin:2px 0 0 0;line-height:1.5}
+dialog.studio input[type=range]{width:100%;accent-color:var(--gold)}
+
+/* Efeito de 20 e 1 naturais */
+#frame{position:relative}
+.lendasBurst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(70%,520px);aspect-ratio:2;animation:lendasPop 2.5s ease-out forwards}
+.lendasBurst strong{font:700 clamp(28px,6vw,64px)/1 var(--display,Georgia);letter-spacing:.04em;text-shadow:0 0 18px currentColor,0 3px 0 #000}
+.lendasBurst small{margin-top:6px;font-size:clamp(12px,1.6vw,18px);color:#fff;text-shadow:0 2px 6px #000;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lendasBurst i{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;animation:lendasSpark 1.3s ease-out forwards;opacity:0}
+.lendasBurst.fogo{color:#ffae3b}.lendasBurst.gelo{color:#9fe6ff}.lendasBurst.raio{color:#fff36b}.lendasBurst.sombra{color:#b084ff}.lendasBurst.arcano{color:#ff7ae1}
+.lendasBurst.fumble{color:#a7a7a7;filter:saturate(.4)}
+.lendasBurst.still{animation:lendasFade 2.5s linear forwards}
+@keyframes lendasPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes lendasFade{0%,80%{opacity:1}100%{opacity:0}}
+@keyframes lendasSpark{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--a)) translateX(0)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateX(calc(var(--d) * 4))}}
+
+/* Modo TV: só o mapa, a ordem de iniciativa e a última rolagem */
+.tvMode body{overflow:hidden;background:#000}
+.tvMode header,.tvMode aside,.tvMode #studioBar,.tvMode #tools,.tvMode #dice,.tvMode main section>.row,.tvMode #frame+.row,.tvMode #modeBar,.tvMode #lendasBanner{display:none!important}
+.tvMode main>section{position:fixed!important;inset:0!important;z-index:10;padding:0!important;margin:0!important;border:0!important;background:#000!important;max-width:none!important;width:auto!important;height:auto!important;overflow:hidden!important;box-shadow:none!important}
+.tvMode #frame{position:absolute!important;inset:0!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;overflow:hidden!important;max-height:none!important;height:auto!important}
+.tvMode #board{width:min(100vw,150vh)!important;height:auto!important;max-height:100vh;flex:none;cursor:default;border-radius:0!important;margin:0!important}
+.tvMode #board .token{pointer-events:none}
+#tvInfo{position:fixed;right:18px;top:18px;z-index:30;max-width:min(320px,30vw);background:#120b07d9;border:1px solid #8a5a2b;border-radius:12px;padding:14px 18px;color:#f8eedc;box-shadow:0 8px 30px #000a}
+#tvInfo h1{font:700 22px var(--display,Georgia);color:var(--gold,#f2c67f);margin:0 0 4px}
+#tvInfo h2{font:600 16px var(--display,Georgia);margin:12px 0 4px;color:#f3d9b0}
+#tvInfo ol{margin:0;padding-left:22px}
+#tvInfo li{padding:2px 0}
+#tvInfo li.now{color:var(--gold,#f2c67f);font-weight:700}
+#tvInfo li.now::marker{content:'➤ '}
+#tvInfo .tvWeather{margin:0;opacity:.8;font-style:italic}
+#tvInfo .tvRoll{margin-top:12px;border-top:1px solid #8a5a2b;padding-top:8px}
+#tvInfo .tvRoll small{display:block;opacity:.85}
+#tvInfo .tvRoll strong{font:700 44px/1.1 var(--display,Georgia);color:var(--gold,#f2c67f)}
+@media (max-width:700px){#tvInfo{max-width:60vw;padding:10px 12px}#tvInfo .tvRoll strong{font-size:30px}}
+
+/* Grupos da barra de ferramentas */
+#toolGroups{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#toolGroups button{font-size:.86em;padding:5px 12px;border-radius:999px;opacity:.85}
+#toolGroups button.active{opacity:1;background:linear-gradient(#f2c67f,#c99247);color:#2a1609;border-color:#f2c67f}
+#studioBar>button.offGroup{display:none}
+.tvMode #toolGroups{display:none!important}
+
+/* Ficha · de onde vem cada valor */
+.originBox{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#0000002a}
+.originBox>summary{cursor:pointer;color:var(--gold);font-weight:600;padding:4px 0}
+.originRow{padding:8px 0;border-top:1px solid #ffffff14}
+.originHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.originHead button{padding:3px 10px;font-size:.85em}
+.originDiff{color:#ffb38a;font-size:.9em}
+.originParts{margin:4px 0 0;padding:0;list-style:none;font-size:.92em;line-height:1.55}
+.originParts li{display:flex;gap:10px}
+.originParts b{min-width:3.2em;text-align:right;color:var(--gold);font-variant-numeric:tabular-nums}
+.originParts span{opacity:.88}
+.originHead strong{font:600 1.02em/1.3 var(--display,Georgia);letter-spacing:.03em;color:#f3e2c4;text-transform:none}
+
+/* Mochila · carga */
+.loadControls{margin-bottom:6px}
+.loadSummary{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:4px 0 10px;background:#0000002a}
+.loadSummary p{margin:3px 0 0;font-size:.92em;opacity:.9}
+.loadSummary.warn{border-color:#c9902f}.loadSummary.warn>b{color:#ffcf7a}
+.loadSummary.bad{border-color:#c0503a}.loadSummary.bad>b{color:#ff9d85}
+.loadSummary>i{display:block;height:6px;border-radius:3px;background:#ffffff1a;margin-top:8px;position:relative;overflow:hidden}
+.loadSummary>i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--fill);background:var(--gold)}
+.loadSummary.warn>i::after{background:#ffb347}.loadSummary.bad>i::after{background:#e2563d}
+
+/* Ficha · companheiros */
+.petRow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff14}
+.petRow strong{display:block;color:var(--gold)}
+.petRow small{display:block;opacity:.85}
+.petPick{max-height:46vh;overflow:auto;margin:8px 0}
+.petPick .row{align-items:center;border-bottom:1px solid #ffffff12;padding:4px 0}
+.petRow strong{font:600 1.05em/1.3 var(--display,Georgia);letter-spacing:.03em;text-transform:none}
+
+/* Grupo · votações e conquistas */
+.lendasPoll{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#0000002a}
+.lendasPoll.closed{opacity:.7}
+.lendasPoll>strong{display:block;margin-bottom:6px;color:#f3e2c4}
+.lendasPollRow{display:flex;align-items:center;gap:10px;position:relative;padding:4px 0}
+.lendasPollRow>i{position:absolute;inset:3px auto 3px 0;width:var(--fill);background:#f2c67f2e;border-radius:6px;z-index:0}
+.lendasPollRow>span{flex:1;position:relative;z-index:1;padding-left:6px}
+.lendasPollRow>button{position:relative;z-index:1;padding:3px 10px;font-size:.85em}
+.lendasAch{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.lendasAch article{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:linear-gradient(#2a1c14,#1a110c)}
+.lendasAch strong{display:block;color:var(--gold);font-size:.95em}
+.lendasAch small{opacity:.85}
+.lendasPoll>strong,.lendasAch strong,.lendasMemorial strong,.lendasMe>strong{font:600 1.02em/1.35 var(--display,Georgia);letter-spacing:.02em;text-transform:none}
+
+/* Porta secreta: o mestre vê tracejado dourado, os jogadores veem parede */
+#board .obstacle.secret{outline:2px dashed #f2c67f;outline-offset:-3px;opacity:.85}
+
+/* Enigmas e investigação */
+.lendasRiddle{font-style:italic;border-left:3px solid var(--gold);padding-left:10px}
+.lendasReward{color:#9ff0a8}
+.lendasBoard{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:8px 0;padding:12px;border-radius:12px;background:repeating-linear-gradient(45deg,#3a2716,#3a2716 6px,#352313 6px,#352313 12px)}
+.lendasBoard .clue{background:#f1e4c3;color:#2a1d12;border-radius:4px;padding:10px 12px;box-shadow:0 4px 10px #0007;transform:rotate(-.6deg)}
+.lendasBoard .clue:nth-child(2n){transform:rotate(.8deg)}
+.lendasBoard .clue.hidden{opacity:.55;outline:2px dashed #8a5a2b}
+.lendasBoard .clue strong{display:block;font:700 1em/1.3 var(--display,Georgia);color:#5a2d0c;text-transform:none;letter-spacing:0}
+.lendasBoard .clue small{color:#7a5a3a}
+.lendasBoard .clue p{margin:4px 0 0;font-size:.92em}
+.lendasBoard .clue button{color:#2a1d12;background:#e2cfa2;border-color:#8a5a2b;padding:2px 8px;font-size:.8em}
+.lendasBoard .clue.depoimento{background:#e7eef5}
+.lendasCompare{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lendasCompare strong{color:var(--gold);font:600 1em var(--display,Georgia);text-transform:none}
+.lendasChecks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0}
+
+/* Grimório e lendários */
+.grimRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.grimRow>b{min-width:92px;color:var(--gold);font-size:.9em}
+.grimTargets .row{align-items:end;border-bottom:1px solid #ffffff14;padding:4px 0}
+.grimTargets label{flex:1}
+.grimAction{background:#00000030;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+.grimAction>b{color:var(--gold);margin-right:10px}
+.grimAction p{margin:4px 0}
+.grimPool{font-size:1.05em;letter-spacing:.04em;color:#f3d9b0}
+
+/* Portais, terreno, baús, luzes e anotações */
+.mapFeat{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:5.45%;aspect-ratio:1;z-index:1;display:grid;place-items:center;font-size:clamp(10px,1.3vw,20px);border-radius:4px}
+.mapFeat.terr-dificil{background:#8a6a3a40}.mapFeat.terr-agua{background:#1f6fa860}.mapFeat.terr-gelo{background:#cfe9ff50}
+.mapFeat.terr-lava{background:#ff4a1a70;box-shadow:0 0 12px #ff6a2a90}.mapFeat.terr-espinhos{background:#4f6b2a55}.mapFeat.terr-armadilha{background:#b0302a45}
+.mapFeat.hiddenTrap{opacity:.55;outline:1px dashed #ffb38a}
+.mapFeat.portal{filter:drop-shadow(0 0 6px #9b7bff)}
+.mapFeat.light{background:radial-gradient(circle,#ffe7a080,transparent 70%)}
+.hex .mapFeat{aspect-ratio:.75}
+.token .elevBadge{position:absolute;top:-12px;right:-14px;font-size:10px;background:#20140c;border:1px solid var(--line);border-radius:6px;padding:0 3px;color:#f3d9b0;pointer-events:none}
+
+/* Favoritos, acessibilidade, evolução, efeitos e câmera */
+.favGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px}
+body.lessMotion *,body.lessMotion *::before,body.lessMotion *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+body.lessMotion #lendasSky{display:none!important}
+body.highContrast{--line:#ffd27a}
+body.highContrast button,body.highContrast input,body.highContrast select,body.highContrast textarea{border-color:#ffd27a!important;color:#fff!important}
+body.highContrast .muted,body.highContrast .desc{color:#e8e8e8!important}
+body.bigText{font-size:118%}
+:focus-visible{outline:2px solid #ffcf64!important;outline-offset:2px}
+.evoTable{overflow:auto;max-height:52vh}.evoTable table{border-collapse:collapse;width:100%;font-size:.9em}
+.evoTable th,.evoTable td{padding:3px 7px;border-bottom:1px solid #ffffff14;text-align:center;white-space:nowrap}
+.evoTable th{color:var(--gold);position:sticky;top:0;background:#1a120b}.evoTable tr.evoNow td{background:#c99a4a33;font-weight:700}
+.fxShot{z-index:5;font-size:clamp(14px,1.8vw,26px);color:#ffe2a0;text-shadow:0 0 10px #ffb347;animation:fxFly 1.1s ease-out forwards;pointer-events:none}
+.fxShot.fx-cura{color:#8dffb0;text-shadow:0 0 10px #3bd16f}.fxShot.fxType-fogo{color:#ff9a4a}.fxShot.fxType-frio{color:#9be7ff}.fxShot.fxType-eletrico{color:#d6f0ff}.fxShot.fxType-atrofico{color:#b79cff}
+@keyframes fxFly{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}15%{opacity:1}80%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.8);opacity:0}}
+.cameraPing{border:3px solid #ffcf64;border-radius:50%;animation:ping 1.1s ease-out 2;pointer-events:none}
+@keyframes ping{from{transform:translate(-50%,-50%) scale(.6);opacity:1}to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+/* Água, lava e fogo animados nas casas do mapa */
+.mapFeat.terr-agua{background:linear-gradient(120deg,#1f6fa860,#3fa0d860,#1f6fa860);background-size:300% 300%;animation:flow 6s linear infinite}
+.mapFeat.terr-lava{background:linear-gradient(120deg,#ff4a1a80,#ffb02a90,#d0200a80);background-size:300% 300%;animation:flow 4s linear infinite,glow 1.6s ease-in-out infinite alternate}
+@keyframes flow{from{background-position:0% 50%}to{background-position:300% 50%}}
+@keyframes glow{from{box-shadow:0 0 6px #ff6a2a80}to{box-shadow:0 0 18px #ffb02ad0}}
+
+/* Modo iniciante e cores para daltonismo */
+#studioBar>button.beginnerHide{display:none!important}
+body.colorblind .token i:before{background:#4ea3ff!important}
+body.colorblind .token.low i:before,body.colorblind .token i[style*="--hp: 2"]:before{background:#ff9f1c!important}
+body.colorblind .lendasWarn{color:#ffb347!important}

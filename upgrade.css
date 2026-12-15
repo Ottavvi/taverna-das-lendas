@@ -1,0 +1,78 @@
+.rollTray{position:fixed;z-index:50;top:46%;left:50%;transform:translate(-50%,-50%);width:min(475px,91vw);padding:16px;border:1px solid #be9c62;border-radius:18px;box-shadow:0 25px 85px #000a,inset 0 0 65px #0005;background:radial-gradient(ellipse at 50% 40%,#304455f7,#101923fb 75%);text-align:center;cursor:pointer}
+.rollTray canvas{display:block;width:100%;height:auto}
+.trayHeader{font-size:1em;color:#f6dfb4;overflow-wrap:anywhere}
+.sumLine{font-size:1.3em;font-weight:650;line-height:1.25}
+.rollCard{padding:12px;background:#0e1720;border:1px solid #3c4957;border-radius:12px;margin-bottom:12px}
+.rollLabel{margin:6px 0;color:#dadddf;font-size:.94em}
+.mathBlock{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.mathBlock strong{font-size:1.35em;letter-spacing:0}
+.faceChip{color:#e4f2ff;background:#273f56;border:1px solid #547899;border-radius:6px;min-width:30px;padding:3px;text-align:center;font:600 1em var(--body)}
+s.faceChip{background:#19242d;color:#9eacba;border-color:#425164}
+.faceChip.high{color:#fcde89;border-color:#f9c05c}.faceChip.low{color:#ffb0ac;border-color:#fc7878}
+.rollCard .outcome{color:#f5d39a;font-weight:650}
+#log .rollCard button{border:0;background:transparent;font-size:.87em;padding:5px 8px 0 0;color:#aac7df}
+#dice button.gold{color:#201809}#dice select{padding:7px}
+.rulePage .row{margin:10px 0;align-items:end}
+.rulePage .studioCols{margin:12px 0}
+.rulePage select{width:100%;max-width:100%;display:block}
+.calculated{background:#0a131d;padding:18px;border-left:3px solid var(--gold);border-radius:8px;white-space:pre-line;line-height:1.8}
+.statPanel button{margin:4px 3px}
+#modal input:read-only{border-style:dashed;color:#e7cd9e}
+
+.poolGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:.65rem}
+.poolGrid .row{padding:.65rem;background:#121a22;border:1px solid #ffffff20;border-radius:10px;gap:.45rem}
+.poolGrid span{flex:1;min-width:85px}.poolGrid strong{color:var(--gold);font-variant-numeric:tabular-nums}
+.poolGrid button{min-width:36px;padding:.4rem;font-size:18px}
+
+.optionCatalog{grid-column:1/-1;display:grid;gap:10px;min-width:0}
+.optionList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr));max-height:245px;overflow:auto;gap:6px;scrollbar-color:#967b4a #111820}
+.optionList button{text-align:left;white-space:normal;padding:10px;line-height:1.35}
+.optionCatalog h3{margin:0;color:var(--gold)}
+
+.rollTray{box-sizing:border-box;max-height:88dvh;overflow:auto;pointer-events:auto}
+.rollTray .sumLine,.rollCard{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rollTray canvas{max-height:49dvh;object-fit:contain}
+@media(max-width:560px){.rollTray{padding:10px}.rollTray .sumLine{font-size:1.05rem}.rollCard{padding:9px}.mathBlock{gap:4px}}
+
+.compareLine{border-bottom:1px solid #475264;padding:12px 0;overflow-wrap:anywhere;white-space:pre-wrap}.compareLine strong{color:#f1cb8a}.compareLine div:last-child{color:#addef6}
+.lattice.paintedTiles{z-index:0} #studioBar [hidden]{display:none!important}
+
+/* Área pessoal e agenda */
+#home:has(#lobby:not([hidden])){max-width:1200px;margin:2vh auto;padding:clamp(14px,3vw,40px)}
+#lobby #account{text-transform:capitalize;color:#b1c1cf}
+#lobby h1{font-size:clamp(1.7rem,4vw,2.65rem);letter-spacing:-.025em}
+#lobby .feature{min-height:270px;justify-content:end;gap:10px;background:linear-gradient(22deg,#08101afc 5%,#101e30bc 53%,#11192430),url(mapa.png) center/cover}
+#lobby .feature small,#lobby .campaignCard small{color:#efd298;letter-spacing:.06em;font-weight:600}
+#lobby .feature h2{font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.14;margin:0}
+#lobby .feature p{color:#e2e9ef;margin:0 0 10px}
+#lobby .agenda{background:linear-gradient(145deg,#182635,#101922)}
+#lobby .agenda .scheduled{display:grid;grid-template-columns:auto 1fr auto;gap:12px;width:100%;align-items:center;text-align:left;margin:8px 0}
+.scheduled strong{color:#edd39e}
+.welcome.flipped{grid-template-columns:1fr 1.6fr}
+.roomSearch{margin:12px 0}
+.roomSearch input{flex:2;min-width:min(220px,100%)}
+.roomSearch select{flex:1;min-width:min(164px,100%)}
+#rooms .campaignCard{display:flex;flex-direction:column;gap:7px;align-items:start;text-align:left;padding:20px;min-width:0;overflow-wrap:anywhere;background:linear-gradient(130deg,#1c3042,#111d2a);border:1px solid #415469;border-radius:14px}
+#rooms .campaignCard strong{font-size:1.25rem;color:#fff}
+#rooms .campaignCard span{font-size:.93rem;color:#bacadb}
+#rooms .campaignCard:hover{border-color:#d5b377}
+:is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid #fbd182;outline-offset:3px}
+#sheet .sheetTabs{padding:8px 0;border-block:1px solid #42576a}
+#sheet .sheetTabs .active{background:#364b63;border-color:#93bdea;color:#fff}
+@media(max-width:700px){
+#lobby .welcome{display:flex;flex-direction:column;gap:12px}
+#lobby :is(.feature,.agenda){padding:16px;min-width:0;margin:0}
+#lobby button,#sheet .sheetTabs button{min-height:42px;white-space:normal}
+#sheet .sheetTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sheet .sheetTabs button{overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.rollTray.physical{width:min(620px,94vw);background:linear-gradient(155deg,#243547,#0a131d);border:1px solid #dfbd7f}
+.rollTray.physical canvas{margin:10px 0;border-radius:12px}
+.rollTray.critical{box-shadow:0 0 44px #e8ab41a1;border-color:#f3d088}
+.rollTray.fumble{box-shadow:0 0 44px #ae343ba6;border-color:#fc8787}
+.launchPad{touch-action:none;user-select:none;padding:26px 12px;text-align:center;cursor:grab;border:1px dashed #9cc1b6;border-radius:12px;color:#dcedde;background:radial-gradient(ellipse,#21464a,#0e222a);margin:12px 0}
+.launchPad:active{cursor:grabbing;border-color:#f4c97a}
+.token.figurine{border-radius:50%;background-color:#12233480;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #000a)}
+.areaPreview{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:5.45%;aspect-ratio:1;z-index:2;background:#65c7fc49;box-shadow:inset 0 0 0 1px #95ddffb0}
+.hex .areaPreview{width:5.4%;aspect-ratio:.75;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}

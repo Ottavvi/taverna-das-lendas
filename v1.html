@@ -1,0 +1,81 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Darkus · Mesa de RPG</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#edeae0;font:14px system-ui;--gold:#edc483;--line:#343a3e}header,footer,.row,form{display:flex;align-items:center;gap:10px}header{height:70px;padding:0 3%;border-bottom:1px solid var(--line)}strong{font: bold 23px Georgia;letter-spacing:4px;color:var(--gold)}svg{width:34px;stroke:var(--gold);fill:none}button,input,select,textarea,dialog{font:inherit;background:#20262a;color:inherit;border:1px solid #41484b;border-radius:7px;padding:10px 13px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,.active{border-color:var(--gold);color:var(--gold)}.gold{background:var(--gold);color:#251c10;border:none}.gold:hover{background:#ffdc99;color:black}.push{margin-left:auto}main{display:grid;grid-template-columns:1fr 330px;gap:20px;padding:22px 3%;max-width:1700px;margin:auto}section{min-width:0}h1,h2{font:normal 28px Georgia;margin:0}h2{font-size:21px}small,label{color:#adb7b9}#board{position:relative;aspect-ratio:1.5;background:url(mapa.png) center/cover;border-radius:10px;margin:16px 0;box-shadow:inset 0 0 40px #0007;cursor:crosshair}.grid:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);background-size:calc(100% / 18) calc(100% / 12)}
+.token{position:absolute;transform:translate(-50%,-50%);width:5%;aspect-ratio:1;padding:0;border-radius:50%;background:#14212c;border:2px solid var(--gold);box-shadow:0 3px 9px black;font:bold clamp(12px,2vw,28px) Georgia}.active.token{outline:3px solid white}
+aside,footer{background:#181e22;border:1px solid var(--line);border-radius:11px;padding:16px}aside{display:flex;flex-direction:column;gap:14px;min-height:510px}#party{max-height:180px;overflow:auto}#party button{text-align:left;margin:3px 0}#log{flex:1;height:0;min-height:160px;overflow:auto;overflow-wrap:anywhere}p{line-height:1.55;margin:6px 0 18px;white-space:pre-wrap}b{color:var(--gold)}em{float:right;font:bold 24px Georgia;color:var(--gold)}footer{flex-wrap:wrap;justify-content:center;padding:10px}footer button{padding:9px 12px}input,textarea{width:100%}#mod{width:65px}dialog{width:min(420px,95%);padding:24px}dialog::backdrop{background:#000a}#sheet{display:grid}textarea{height:125px}select{max-width:150px}hr{width:100%;border:0;border-top:1px solid var(--line)}
+@media(max-width:950px){main{grid-template-columns:1fr}aside{height:550px}header{gap:5px}strong{font-size:16px}header button{padding:8px;font-size:12px}h1{font-size:22px}header svg{display:none}footer{gap:5px}}
+#frame{max-height:70vh}section:fullscreen{background:#101417;overflow:auto;padding:14px}section:fullscreen #frame{max-height:75vh}@media(max-width:500px){.row{flex-wrap:wrap}header small{font-size:0}}</style>
+<header><svg viewBox="0 0 32 36"><path d="M16 1 31 9V27L16 35 1 27V9ZM16 1 5 24H27ZM1 9 27 24 31 9 5 24 1 9M5 24 16 35 27 24"/></svg><strong>DARKUS</strong><small class="push" id="status"></small><button onclick="location.href=location.pathname">Nova mesa</button><button class="gold" id="invite">Convidar</button></header>
+<main><section><div class="row"><h1>Ruínas do Sol</h1><button id="grid" class="push active">▦ Grade</button></div>
+<div id="frame" style="overflow:auto;margin:12px 0"><div id="board" class="grid" style="margin:0"></div></div><div class="row" style="margin-bottom:12px"><button onclick="zoomMap(-25)">−</button><button id="scale" onclick="zoomMap(0)">100%</button><button onclick="zoomMap(25)">+</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.querySelector('section').requestFullscreen()">⛶ Tela cheia</button></div>
+<footer id="dice"><b>Dados</b><label>Mod. <input id="mod" type="number" value="0" min="-99" max="99"></label></footer>
+</section><aside><div class="row"><h2>Grupo</h2><button class="push" id="add">+ Personagem</button></div><button id="turn" onclick="sync({action:'next'})">Iniciar turnos</button><div id="party"></div>
+<small>Selecione um personagem e clique no mapa para movê-lo. Use ✎ para editar a ficha.</small>
+<hr><div class="row"><h2>Diário da mesa</h2><select class="push" id="actor" aria-label="Jogar como"></select></div>
+<div id="log" aria-live="polite"></div><form id="chat"><input id="msg" placeholder="Mensagem ou /r 2d6+3" maxlength="800" required><button class="gold" aria-label="Enviar">➤</button></form></aside></main>
+<dialog id="modal"><form id="sheet"><h2>Ficha de personagem</h2><label>Nome<input name="name" required maxlength="32"></label><label>Iniciativa<input name="init" type="number" min="0" max="99" value="0"></label><label>Classe e nível<input name="role" placeholder="Druida · Nível 1" maxlength="32"></label><div class="row"><label>Pontos de vida<input name="hp" type="number" min="0" max="999" value="10"></label><label>Classe de armadura<input name="ac" type="number" min="0" max="99" value="12"></label></div><label>Atributos, habilidades e inventário<textarea name="notes" maxlength="3000"></textarea></label><div class="row"><button type="button" onclick="modal.close()">Cancelar</button><button class="gold push">Salvar ficha</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+if(!/^#[a-f0-9]{16}$/.test(location.hash))history.replaceState(null,'','#'+crypto.getRandomValues(new Uint8Array(8)).reduce((a,b)=>a+b.toString(16).padStart(2,'0'),''))
+const url='/s/'+location.hash.slice(1)
+let state,selected='',editing='',last='',seq=0,done=0
+function button(parent,label,fn){
+ const el=document.createElement('button');el.textContent=label;el.onclick=fn;parent.append(el);return el
+}
+let zoom=100
+function zoomMap(delta){
+ zoom=delta?Math.max(100,Math.min(250,zoom+delta)):100
+ board.style.width=scale.textContent=zoom+'%'
+}
+function choose(id){selected=id;render()}
+function render(){
+ turn.disabled=!state.party.length;turn.textContent=state.turn?'Vez de '+state.party.find(c=>c.id===state.turn).name+' · Avançar →':'Iniciar turnos';party.replaceChildren();board.replaceChildren();actor.replaceChildren(new Option('Mestre',''))
+ if(!state.party.length)party.textContent='Adicione o primeiro aventureiro.'
+ for(const c of state.party){
+ actor.add(new Option(c.name,c.id))
+ const row=document.createElement('div');row.className='row';party.append(row)
+ const b=button(row,c.name+' · ♥ '+c.hp+' · CA '+c.ac,()=>choose(c.id));b.style.flex=1;b.style.overflowWrap='anywhere';b.title=c.role
+ if(selected===c.id)b.className='active'
+ button(row,'✎',()=>edit(c)).title='Editar '+c.name
+ const t=button(board,c.name[0].toUpperCase(),e=>{e.stopPropagation();choose(c.id)})
+ t.title=c.name;t.className='token'+(selected===c.id?' active':'');t.style.left=(c.x+.5)*100/18+'%';t.style.top=(c.y+.5)*100/12+'%'
+ }
+ actor.value=selected
+ const l=$('log')
+ if(last===JSON.stringify(state.log))return
+ last=JSON.stringify(state.log);l.replaceChildren()
+ for(const [who,line,result] of state.log){
+ const b=document.createElement('b'),p=document.createElement('p');b.textContent=who;p.textContent=result!=null&&!line.startsWith("/")&&!line.includes(' + ')&&!line.includes(' − ')?line.split(' →')[0]:line
+ if(result!=null){const em=document.createElement('em');em.textContent=result;p.append(em)}
+ l.append(b,p)
+ }
+ l.scrollTop=l.scrollHeight
+}
+async function sync(action){
+ const n=++seq
+ try{
+ const r=await fetch(url,action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:selected,...action})}:{})
+ if(!r.ok)throw Error()
+ const s=await r.json()
+ if(n>done){done=n;$('status').textContent='● Online';if(JSON.stringify(s)!==JSON.stringify(state)){state=s;render()}}
+ return true
+ }catch{$('status').textContent='Falha de conexão';if(action)alert('Ação não salva. Confira a conexão e os campos da ficha.');return false}
+}
+function edit(c){
+ editing=c?.id||'';sheet.reset()
+ if(c)for(const k of ['name','role','init','ac','hp','notes'])sheet.elements[k].value=c[k]
+ modal.showModal()
+}
+add.onclick=()=>edit()
+sheet.onsubmit=async e=>{e.preventDefault();if(await sync({action:'save',id:editing,...Object.fromEntries(new FormData(sheet))})){modal.close();choose(editing||state.party.at(-1).id)}}
+actor.onchange=()=>choose(actor.value)
+grid.onclick=()=>grid.classList.toggle('active',board.classList.toggle('grid'))
+board.onclick=e=>{if(!selected)return alert('Selecione um personagem no grupo para movê-lo.');sync({action:'move',x:e.offsetX*18/board.clientWidth,y:e.offsetY*12/board.clientHeight})}
+for(const d of [4,6,8,10,12,20,100])button(dice,'d'+d,()=>sync({action:'roll',d,mod:mod.value}))
+chat.onsubmit=async e=>{e.preventDefault();if(msg.value.trim()&&await sync({action:'chat',msg:msg.value}))msg.value=''}
+invite.onclick=()=>prompt('Copie o link para o grupo. Se aparecer localhost ou 127.0.0.1, substitua pelo IP do computador na rede local.',location.href)
+sync();setInterval(()=>sync(),1500)
+</script></html>
+
+
+

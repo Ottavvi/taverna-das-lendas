@@ -1,0 +1,16 @@
+# Bibliotecas (o iniciar.cmd instala ou copia)
+node_modules/
+# IA local (atalho para a pasta original, 2,6 GB)
+ia/
+# Dados das mesas e contas criados ao jogar: nunca vão para o GitHub
+users.json
+/????????????????.json
+*.map
+history-*.gz
+*.tmp
+uploads/
+# PDFs grandes do SRD (baixe em https://www.dndbeyond.com/srd)
+srd51.pdf
+srd52.pdf
+# Anotações pessoais do projeto original
+HISTORICO-DARKUS-*.md

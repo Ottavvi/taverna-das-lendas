@@ -1,0 +1,115 @@
+/* Taverna das Lendas · visual "painel" (dez/2026)
+   Inspirado nos prints de referência: painéis chapados com borda fina, abas em caixas
+   (a ativa fica tingida), rótulos pequenos em cinza, barras em pílula.
+   Paleta medieval suave: carvão quente, ouro antigo, sálvia e vinho.
+   Carrega por último; para voltar ao visual anterior, basta tirar o <link> do index.html. */
+:root{
+ --p-bg:#12100d;--p-surface:#1a1713;--p-sunken:#15120f;--p-raised:#211d18;--p-active:#3a2f22;
+ --p-line:#2f2820;--p-line-active:#5a4a33;--p-text:#f3ede3;--p-text2:#d9d0c2;--p-muted:#a49a8b;--p-subtle:#8a8174;
+ --p-gold:#d4b26e;--p-gold-text:#ead2a0;--p-on-gold:#22180a;--p-sage:#9fbf8f;--p-wine:#c98f8a;--p-danger:#e08a7f;
+ --p-radius:14px;--p-ring:0 0 0 3px #d4b26e55;
+ scrollbar-color:#5a4a33 var(--p-bg);scrollbar-width:thin
+}
+html{background:var(--p-bg)}
+body,body.home{--gold:var(--p-gold);--line:var(--p-line);--wine:var(--p-wine);background:var(--p-bg);color:var(--p-text)}
+::selection{background:#d4b26e45;color:#fff}
+
+/* Barras de rolagem finas, no tom do bronze */
+*{scrollbar-color:#4a3e2e transparent;scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#4a3e2e;border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#7a6442;background-clip:padding-box}
+
+/* Fundo: a taverna fica só no saguão, bem mais escura; na mesa o fundo é liso */
+#tavernScene:after{background:#12100df7}
+.home #tavernScene:after{background:linear-gradient(#12100dd9,#12100df2 45%,#12100d)}
+
+/* Cabeçalho chapado */
+header{background:#12100df2;border-bottom:1px solid var(--p-line);box-shadow:none;backdrop-filter:blur(8px)}
+header>strong{color:var(--p-gold)}
+body header button:not(.token):not(.faceChip){background:transparent;border-color:transparent;box-shadow:none;color:var(--p-text2);font-weight:600}
+body header button:not(.token):hover:not(:disabled){background:var(--p-raised);border-color:var(--p-line);color:var(--p-text)}
+body header button.gold{background:var(--p-gold);color:var(--p-on-gold)}
+#fontSize{border:1px solid var(--p-line)!important;color:var(--p-gold)!important}
+
+/* Botões */
+body button:not(.token):not(.faceChip){background:var(--p-surface);background-image:none;border:1px solid var(--p-line);border-radius:10px;color:var(--p-text2);box-shadow:none;transition:background-color .16s,border-color .16s,color .16s,transform .12s}
+body button:not(.token):not(.faceChip):hover:not(:disabled){background:var(--p-raised);border-color:var(--p-line-active);color:var(--p-text)}
+body button:not(.token):not(.faceChip):active:not(:disabled){transform:translateY(1px)}
+/* Selecionado (abas, filtros, modos): tingido, como "Ficha principal" na referência */
+body button:is(.active,[aria-selected=true],[aria-pressed=true]):not(.token):not(.gold){background:var(--p-active);border-color:var(--p-line-active);color:var(--p-text);box-shadow:none}
+/* Ação principal: dourado chapado */
+body button.gold:not(.token),#auth button.gold{background:var(--p-gold);background-image:none;border:1px solid var(--p-gold);color:var(--p-on-gold);box-shadow:none;font-weight:700}
+body button.gold:not(.token):hover:not(:disabled),#auth button.gold:hover{background:#e2c386;border-color:#e2c386;color:var(--p-on-gold)}
+body :is(input,textarea,select,button,summary,a):focus-visible{outline:none;box-shadow:var(--p-ring)}
+#auth button+button{background:transparent;border-color:var(--p-line-active);color:var(--p-gold)}
+
+/* Campos */
+body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea),#auth input{background:var(--p-sunken);color:var(--p-text);border:1px solid var(--p-line);border-radius:9px;box-shadow:none;transition:border-color .16s,box-shadow .16s}
+body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea):hover{border-color:var(--p-line-active)}
+body :is(input,select,textarea):focus{border-color:var(--p-gold)}
+input::placeholder,textarea::placeholder{color:var(--p-subtle)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--p-gold)}
+
+/* Painéis: superfície única, borda fina, sem moldura dupla nem degradê */
+#home #lobby,#notice:not(:empty),body :is(aside,footer,dialog,.rollTray,.studio),#sheet>.row:last-child{background:var(--p-surface);border:1px solid var(--p-line);border-radius:var(--p-radius);box-shadow:none}
+body dialog{box-shadow:0 30px 90px #000c}
+body dialog::backdrop{background:#0a0806c7;backdrop-filter:blur(4px)}
+body :is(.rollCard,.statPanel,.poolGrid .row,.optionCatalog,.calculated,.compareLine,.scheduled,details,.rulePage fieldset,#sheet fieldset,#sheet .card,#catalog article),
+.identity,.summaryStrip,#extra details,#sheetColumns details,.sheetColumns details{background:var(--p-sunken);border:1px solid var(--p-line);border-radius:12px;color:var(--p-text2)}
+#record{background:var(--p-sunken);border:1px solid var(--p-line);border-radius:12px}
+#studioBar{background:transparent;border-block:1px solid var(--p-line)}
+
+/* Textos */
+body :is(label,small,.muted),#home p{color:var(--p-muted)}
+#log p,#record p{color:var(--p-text2)}
+body :is(h1,#record h3){color:var(--p-text)}
+b,#log em,#record h3,a,#progress,#account{color:var(--p-gold-text)}
+/* Títulos de seção viram rótulos pequenos e espaçados (como "ATRIBUTOS" na referência) */
+#home #lobby h2,aside h2,.statPanel h3,.sheetColumns summary,#extra summary{font:700 .76rem/1.4 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--p-muted)}
+#home #lobby h2{border-bottom:1px solid var(--p-line);padding-bottom:10px;margin-top:34px}
+body summary{color:var(--p-text2)}
+body summary:hover{color:var(--p-text)}
+
+/* Saguão */
+#rooms button{background:var(--p-sunken)!important;border:1px solid var(--p-line)!important;border-radius:12px;text-shadow:none;color:var(--p-text2)}
+#rooms button:hover{border-color:var(--p-line-active)!important;background:var(--p-raised)!important}
+#rooms button::first-line{color:var(--p-text)}
+#home #lobby .welcome{background:transparent;border:0;box-shadow:none}
+#home #lobby .feature{border:1px solid var(--p-line);border-radius:var(--p-radius);text-shadow:0 1px 3px #000}
+#home #lobby .feature:before{background:linear-gradient(90deg,#12100df2,#12100d99 52%,#12100d10),url(/bob.png) 68% 29%/cover no-repeat}
+#home #lobby .feature h2{font:600 clamp(1.6rem,3vw,2.4rem)/1.12 var(--display);letter-spacing:.02em;text-transform:none;color:var(--p-text);border:0;padding:0;margin:0}
+#home #lobby .feature small{color:var(--p-gold-text);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
+#home #lobby .agenda,#rooms .campaignCard,#modal #sheet :is(.identity,.summaryStrip,.statPanel,details),#sheet #extra details{background:var(--p-surface);border:1px solid var(--p-line);border-radius:var(--p-radius);box-shadow:none}
+#home #lobby .agenda h2{margin:0 0 12px;border:0;padding:0}
+#home #lobby :is(.agenda,aside) h3{font:700 .76rem/1.4 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--p-muted);margin:22px 0 8px}
+#home #lobby .agenda .scheduled{border-left:3px solid var(--p-gold)}
+#home form:not(#auth){background:var(--p-sunken);border:1px solid var(--p-line);border-radius:var(--p-radius)}
+
+/* Mesa */
+#frame{outline:none;border:1px solid var(--p-line);border-radius:12px;box-shadow:none}
+#board{border-radius:12px}
+#board>.token,.token{border-color:var(--p-gold);box-shadow:0 3px 10px #000a}
+.npc{background:#6b2f2a}
+#dice button{color:var(--p-gold-text)}
+#dice button:nth-last-child(2){background:var(--p-active);border-color:var(--p-line-active)}
+#hits button:hover,#hits button.active{background:var(--p-active);color:var(--p-text);border-color:var(--p-line-active)}
+
+/* Barras de vida e de progresso: pílula fina, dourada; vira sálvia quando está cheia */
+progress{-webkit-appearance:none;appearance:none;width:100%;height:8px;border:0;border-radius:99px;background:#2a241d;overflow:hidden;color:var(--p-gold);accent-color:var(--p-gold)}
+progress::-webkit-progress-bar{background:#2a241d;border-radius:99px}
+progress::-webkit-progress-value{background:var(--p-gold);border-radius:99px;transition:width .4s ease}
+progress::-moz-progress-bar{background:var(--p-gold);border-radius:99px}
+progress[value="0"]::-webkit-progress-value{background:transparent}
+.statPanel progress{margin:9px 0 14px}
+.lendasBars i{background:var(--p-gold);border-radius:6px 6px 2px 2px}
+
+/* Números das fichas em faixa, rótulo pequeno embaixo */
+.statPanel>b{font-size:1.3em;color:var(--p-text)}
+.summaryStrip{gap:0}
+
+@media (prefers-reduced-motion:reduce){body button:not(.token){transition:none}progress::-webkit-progress-value{transition:none}}
+/* Grupos recolhíveis dentro das janelas: respiro interno */
+dialog.studio details{padding:2px 14px 12px}
+dialog.studio details>summary{padding-block:10px}

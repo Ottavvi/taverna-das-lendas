@@ -218,7 +218,10 @@ auth.onsubmit=async e=>{e.preventDefault();try{await request('/auth',{...Object.
 logout.onclick=async()=>{await request('/auth',{action:'logout'});location.reload()}
 create.onsubmit=async e=>{e.preventDefault();try{go((await request('/rooms',Object.fromEntries(new FormData(create)))).id)}catch(err){report(err)}}
 claim.onclick=()=>sync({action:'claim'})
-invite.onclick=()=>prompt('Convite para a mesma rede. Compartilhe apenas com o grupo.', 'http://'+(state.lan||location.hostname)+':3210/#'+room+'.'+state.invite)
+invite.onclick=()=>{
+ // Pela internet: o próprio endereço https (quem entrou pelo túnel) ou o link do túnel aberto pelo jogar-com-amigos.cmd.
+ const web=location.protocol==='https:'?location.origin:state.publicUrl,tag='/#'+room+'.'+state.invite
+ prompt(web?'Convite pela internet. Compartilhe apenas com o grupo.':'Convite para a mesma rede. Para amigos de fora, abra o jogar-com-amigos.cmd e clique em Convite de novo.',(web||state.lanUrl||'http://'+location.hostname+':3210')+tag)}
 async function sync(action){
  const n=++seq,requestStart=performance.now()
  try{

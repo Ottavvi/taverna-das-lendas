@@ -46,7 +46,12 @@ function check(test,error='Ação não permitida'){if(!test)throw new Error(erro
 const TUNNEL_PORT=Number(process.env.TUNNEL_PORT)||3211
 const isLocal=req=>!req.tunnel&&req.socket.remoteAddress==='127.0.0.1'
 const clientIp=req=>req.tunnel?String(req.headers['cf-connecting-ip']||String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||'túnel'):req.socket.remoteAddress
+// Último endereço público visto pelo túnel (ex.: https://abc.lhr.life), usado no botão Convite.
+// Some depois de 6 horas sem ninguém entrar por ele, para não oferecer um link de túnel já fechado.
+let publicOrigin='',publicSeen=0
 const handler=async(req,res)=>{
+ if(req.tunnel&&/^[a-z0-9.-]+$/i.test(req.headers.host||'')){publicOrigin='https://'+req.headers.host;publicSeen=Date.now()}
+ if(publicOrigin&&Date.now()-publicSeen>6*3600000)publicOrigin=''
  const send=(obj,status=200)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
  try{
  const p=new URL(req.url,'http://localhost').pathname
@@ -250,7 +255,7 @@ const handler=async(req,res)=>{
  // Planos de existência: cada jogador só vê as peças do mesmo plano das suas.
  const planes=new Set(s.party.filter(t=>t.owner===user).map(t=>t.plane||''));if(!planes.size)planes.add('')
  const party=s.party.filter(t=>seeAll||!tv&&t.owner===user||!hidden(t)&&planes.has(t.plane||'')).map(t=>seeAll||!tv&&t.owner===user?{...t,edit:true,baseVersion:sheetVersion(t)}:{name:t.name,id:t.id,x:t.x,y:t.y,elev:t.elev,light:t.light,inspired:t.inspired,exhaustion:t.exhaustion,max:t.npc?undefined:Number(t.fields?.bio4)||undefined,hp:t.hp,ac:t.ac,npc:t.npc,initiative:t.initiative,conditions:t.conditions,tokenStyle:t.fields?.tokenStyle,frameColor:t.fields?.frameColor,portrait:t.fields?.portrait})
- send({sessionTools:require("./session-tools.cjs").view(file,user,s,seeAll),serverTime:Date.now(),...adv.visible(s,seeAll,user,hidden),...lendas.view(s,seeAll,user),tv,turnKey:s.turnKey,pending:require('./rounds.cjs').view(s,seeAll,user),offers:require('./aid').visible(s,user,seeAll,hidden),party,user,gm:seeAll,edition:s.edition||"5e",log:require('./session-tools.cjs').history(s.log,tv?'':user),title:s.title,map:s.map,fog:[...mask],public:s.public,turn:party.some(t=>t.id===s.turn)?s.turn:undefined,invite:chief&&!tv?s.invite:undefined,lan})
+ send({publicUrl:publicOrigin,lanUrl:lan?'http://'+lan+':3210':'',sessionTools:require("./session-tools.cjs").view(file,user,s,seeAll),serverTime:Date.now(),...adv.visible(s,seeAll,user,hidden),...lendas.view(s,seeAll,user),tv,turnKey:s.turnKey,pending:require('./rounds.cjs').view(s,seeAll,user),offers:require('./aid').visible(s,user,seeAll,hidden),party,user,gm:seeAll,edition:s.edition||"5e",log:require('./session-tools.cjs').history(s.log,tv?'':user),title:s.title,map:s.map,fog:[...mask],public:s.public,turn:party.some(t=>t.id===s.turn)?s.turn:undefined,invite:chief&&!tv?s.invite:undefined,lan})
  }catch(e){if(process.env.DEBUG&&e.constructor!==Error)console.error(e);send({error:e.constructor===Error?e.message:'Pedido inválido'},400)}
 }
 if(require.main===module){

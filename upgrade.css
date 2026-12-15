@@ -74,5 +74,5 @@ s.faceChip{background:#19242d;color:#9eacba;border-color:#425164}
 .launchPad{touch-action:none;user-select:none;padding:26px 12px;text-align:center;cursor:grab;border:1px dashed #9cc1b6;border-radius:12px;color:#dcedde;background:radial-gradient(ellipse,#21464a,#0e222a);margin:12px 0}
 .launchPad:active{cursor:grabbing;border-color:#f4c97a}
 .token.figurine{border-radius:50%;background-color:#12233480;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #000a)}
-.areaPreview{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:5.45%;aspect-ratio:1;z-index:2;background:#65c7fc49;box-shadow:inset 0 0 0 1px #95ddffb0}
-.hex .areaPreview{width:5.4%;aspect-ratio:.75;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.areaPreview{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:calc(98.1% / var(--cols,18));aspect-ratio:1;z-index:2;background:#65c7fc49;box-shadow:inset 0 0 0 1px #95ddffb0}
+.hex .areaPreview{width:calc(97.2% / var(--cols,18));aspect-ratio:.75;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}

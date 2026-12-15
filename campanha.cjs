@@ -101,7 +101,7 @@ function act(s,a,c,gm,user,l){
  must(gm)
  const x=journal.find(e=>e.id===a.entry);must(x,'Registro não encontrado.')
  const who=(Array.isArray(a.who)?a.who:[]).filter(id=>s.party.some(t=>t.id===id)).slice(0,20)
- const cell=a.cell===''||a.cell==null?null:int(a.cell,0,215)
+ const cell=a.cell===''||a.cell==null?null:int(a.cell,0,require('./geometry.js').size(s.ext)-1)
  if(!who.length&&cell==null)delete l.entryLinks[x.id];else l.entryLinks[x.id]={who,cell}
  break}
  // ── Retomada da sessão ──

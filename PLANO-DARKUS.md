@@ -112,8 +112,9 @@ Os livros das pastas Downloads\D&D e BibliotecaElfica serviram de referência. N
 - [x] Ligar mapas e andares por portais e incluir elevação, terreno especial e baús (test-mapas.cjs). Portais levam o grupo para uma cena guardada e posicionam na chegada. Elevação entra no alcance de ataques e magias. Terreno difícil, água, gelo, lava, espinhos e armadilhas escondidas com salvaguarda e dano. Baús com conteúdo secreto, PO e fechadura.
 - [x] Escuridão com luzes no mapa, tochas carregadas e visão no escuro por peça. Cada jogador vê só o que as próprias peças enxergam.
 - [x] Anotações presas ao mapa, públicas ou só do mestre.
+- [x] Mapas maiores: cada mapa tem largura e altura próprias, de 8 × 6 até 40 × 30 casas (test-tamanho.cjs). Mesas antigas continuam 18 × 12. Ao mudar o tamanho, o servidor renumera paredes, pintura, névoa, terreno, baús, portais, luzes, marcas e anotações. Cenas guardam o próprio tamanho. Mapas largos abrem com rolagem.
 
-**Ficou faltando:** mapas maiores que 18 × 12 casas (a grade é fixa em todo o código), luz com degradê desenhado sobre o mapa (hoje a escuridão usa a névoa), elevação nas áreas de magia, cobertura por objetos do cenário e o jogador atravessar portal sem o mestre confirmar.
+**Ficou faltando:** luz com degradê desenhado sobre o mapa para os jogadores (hoje a escuridão usa a névoa), elevação nas áreas de magia e o jogador atravessar portal sem o mestre confirmar.
 - [x] Acrescentar formatos de área além do raio: cubo, cone e linha, com prévia no mapa e validação no servidor.
 - [x] Criar modo TV que oculte as informações do mestre.
 

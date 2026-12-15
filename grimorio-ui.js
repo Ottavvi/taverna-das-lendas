@@ -106,7 +106,7 @@ const reopen=()=>{document.querySelector('dialog.studio[open]')?.close();grimoir
 let picking=null
 function previewCells(cells){
  board.querySelectorAll('.areaPreview').forEach(el=>el.remove())
- for(const i of cells){const el=ui.el(board,'span',null,'areaPreview');positionGrid(el,i%18,Math.floor(i/18),state.ext)}
+ for(const i of cells){const el=ui.el(board,'span',null,'areaPreview');positionCell(el,i,state.ext)}
 }
 document.addEventListener('click',ev=>{
  if(!picking||!board.contains(ev.target))return
@@ -167,7 +167,7 @@ function castDialog(t,spell,o={}){
  button(targetsBox,'Marcar outro ponto',()=>{d.close();previewCells([]);picking=pt=>castDialog(t,spell,{...read(),center:pt})}).hidden=p.self&&!directed
  }else cells=null
  const pool=state.party.filter(x=>{
- if(cells)return cells.includes(x.x+18*x.y)
+ if(cells)return cells.includes(Cartography.cell(x,state.ext))
  if(p.self&&!p.touch)return x.id===t.id
  return x.id===t.id||Cartography.dist(t,x,state.ext)<=Math.max(1,p.rangeCells)&&!Cartography.obstructed(t,x,state.ext,false)
  })

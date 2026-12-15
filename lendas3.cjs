@@ -25,7 +25,7 @@ function act(s,a,c,gm,user,l){
  const KINDS=['Palavra','Combinação','Sequência de runas']
  must(KINDS.includes(a.kind),'Tipo inválido.')
  const entry={title:trim(a.title,80),prompt:text(a.prompt,800),kind:a.kind,answer:norm(a.answer).slice(0,80),reward:text(a.reward,800),hint:text(a.hint,300),
- limit:int(a.limit??0,0,20),door:a.door===''||a.door==null?null:int(a.door,0,215)}
+ limit:int(a.limit??0,0,20),door:a.door===''||a.door==null?null:int(a.door,0,require('./geometry.js').size(s.ext)-1)}
  must(entry.title&&entry.answer,'Dê um título e uma resposta.')
  const old=a.puzzle&&l.puzzles.find(p=>p.id===a.puzzle)
  if(old)Object.assign(old,entry)

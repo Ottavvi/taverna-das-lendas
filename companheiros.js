@@ -54,7 +54,7 @@ function freeCellNear(me){
  const busy=new Set(state.party.map(t=>t.x+','+t.y))
  for(let r=1;r<4;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
  const x=me.x+dx,y=me.y+dy
- if(x>=0&&x<18&&y>=0&&y<12&&!busy.has(x+','+y))return {x,y}
+ if(Cartography.inside({x,y},state.ext)&&!busy.has(x+','+y))return {x,y}
  }
  return {x:me.x,y:me.y}
 }

@@ -34,7 +34,7 @@ npm test               # todos os testes, com resumo no fim
 npm test -- grimorio   # só os que têm "grimorio" no nome
 ```
 
-São 26 arquivos de teste (`test.cjs` e `test-*.cjs`). O GitHub roda todos a cada envio, no Windows e no Linux.
+São 27 arquivos de teste (`test.cjs` e `test-*.cjs`). O GitHub roda todos a cada envio, no Windows e no Linux.
 
 ## Licenças
 

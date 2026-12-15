@@ -67,7 +67,7 @@ dialog.studio input[type=range]{width:100%;accent-color:var(--gold)}
 .tvMode header,.tvMode aside,.tvMode #studioBar,.tvMode #tools,.tvMode #dice,.tvMode main section>.row,.tvMode #frame+.row,.tvMode #modeBar,.tvMode #lendasBanner{display:none!important}
 .tvMode main>section{position:fixed!important;inset:0!important;z-index:10;padding:0!important;margin:0!important;border:0!important;background:#000!important;max-width:none!important;width:auto!important;height:auto!important;overflow:hidden!important;box-shadow:none!important}
 .tvMode #frame{position:absolute!important;inset:0!important;margin:0!important;display:flex!important;align-items:center;justify-content:center;overflow:hidden!important;max-height:none!important;height:auto!important}
-.tvMode #board{width:min(100vw,150vh)!important;height:auto!important;max-height:100vh;flex:none;cursor:default;border-radius:0!important;margin:0!important}
+.tvMode #board{width:min(100vw,calc(100vh * var(--ratio,1.5)))!important;height:auto!important;max-height:100vh;flex:none;cursor:default;border-radius:0!important;margin:0!important}
 .tvMode #board .token{pointer-events:none}
 #tvInfo{position:fixed;right:18px;top:18px;z-index:30;max-width:min(320px,30vw);background:#120b07d9;border:1px solid #8a5a2b;border-radius:12px;padding:14px 18px;color:#f8eedc;box-shadow:0 8px 30px #000a}
 #tvInfo h1{font:700 22px var(--display,Georgia);color:var(--gold,#f2c67f);margin:0 0 4px}
@@ -164,7 +164,7 @@ dialog.studio input[type=range]{width:100%;accent-color:var(--gold)}
 .grimPool{font-size:1.05em;letter-spacing:.04em;color:#f3d9b0}
 
 /* Portais, terreno, baús, luzes e anotações */
-.mapFeat{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:5.45%;aspect-ratio:1;z-index:1;display:grid;place-items:center;font-size:clamp(10px,1.3vw,20px);border-radius:4px}
+.mapFeat{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:calc(98.1% / var(--cols,18));aspect-ratio:1;z-index:1;display:grid;place-items:center;font-size:clamp(10px,1.3vw,20px);border-radius:4px}
 .mapFeat.terr-dificil{background:#8a6a3a40}.mapFeat.terr-agua{background:#1f6fa860}.mapFeat.terr-gelo{background:#cfe9ff50}
 .mapFeat.terr-lava{background:#ff4a1a70;box-shadow:0 0 12px #ff6a2a90}.mapFeat.terr-espinhos{background:#4f6b2a55}.mapFeat.terr-armadilha{background:#b0302a45}
 .mapFeat.hiddenTrap{opacity:.55;outline:1px dashed #ffb38a}

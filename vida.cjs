@@ -80,7 +80,7 @@ function act(s,a,c,gm,user,l){
  if(a.remove){l.levers=l.levers.filter(x=>x.id!==a.lever);break}
  const count=int(a.count??4,2,8),target=String(a.target||'').replace(/[^01]/g,'').padEnd(count,'0').slice(0,count)
  must(l.levers.length<20,'Limite de 20 alavancas.')
- l.levers.push({id:uid(),title:trim(a.title,60)||'Alavancas',count,target,state:'0'.repeat(count),coop:int(a.coop??1,1,6),touched:[],door:a.door===''||a.door==null?null:int(a.door,0,215),hint:text(a.hint,300),solved:false,linked:!!a.linked})
+ l.levers.push({id:uid(),title:trim(a.title,60)||'Alavancas',count,target,state:'0'.repeat(count),coop:int(a.coop??1,1,6),touched:[],door:a.door===''||a.door==null?null:int(a.door,0,require('./geometry.js').size(s.ext)-1),hint:text(a.hint,300),solved:false,linked:!!a.linked})
  break}
  case 'lendasLeverPull':{
  const x=l.levers.find(v=>v.id===a.lever);must(x&&!x.solved,'Mecanismo indisponível.')

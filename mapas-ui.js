@@ -4,8 +4,8 @@
 const send=data=>sync({id:'',...data})
 const F=()=>state?.ext?.features||{portals:[],terrain:[],chests:[],pins:[]}
 const TERRAIN={dificil:['Terreno difícil','🪨'],agua:['Água funda','🌊'],gelo:['Gelo','❄️'],lava:['Lava','🔥'],armadilha:['Armadilha','⚠️'],espinhos:['Espinhos','🌵']}
-const at=c=>({x:c%18,y:Math.floor(c/18)})
-const where=c=>'coluna '+(c%18+1)+', linha '+(Math.floor(c/18)+1)
+const at=c=>Cartography.at(c,state.ext)
+const where=c=>'coluna '+(at(c).x+1)+', linha '+(at(c).y+1)
 let pick=null
 function choose(hint,fn){modeBar.textContent=hint+' · Esc cancela';pick=fn}
 document.addEventListener('click',ev=>{
@@ -48,7 +48,7 @@ function mapPanel(){
  const g=ui.cols(chests),label=ui.input(g,'Nome','Baú'),gold=ui.input(g,'PO dentro',0,'number'),dc=ui.input(g,'CD da fechadura',15,'number')
  const contents=ui.input(chests,'Conteúdo (aparece ao abrir)','','area');contents.rows=2
  const locked=ui.input(chests,'Trancado','','checkbox')
- button(chests,'Colocar baú no mapa',()=>{d.close();choose('Clique onde fica o baú',p=>{send({action:'lendasChest',cell:p.x+18*p.y,label:label.value,gold:+gold.value,contents:contents.value,locked:locked.checked,dc:+dc.value})})})
+ button(chests,'Colocar baú no mapa',()=>{d.close();choose('Clique onde fica o baú',p=>{send({action:'lendasChest',cell:Cartography.cell(p,state.ext),label:label.value,gold:+gold.value,contents:contents.value,locked:locked.checked,dc:+dc.value})})})
  }
  // Anotações
  const pins=detailsBox(body,'Anotações no mapa · '+(f.pins||[]).length)
@@ -69,9 +69,9 @@ function mapPanel(){
  button(r,'×',async()=>{if(await send({action:'lendasPortal',remove:true,portal:p.id}))reopen(mapPanel)})
  }
  if(scenes.length){
- const g=ui.cols(portals),scene=ui.select(g,'Leva para',scenes.map(x=>[x.id,x.title])),label=ui.input(g,'Nome','Escada'),to=ui.input(g,'Chegada (casa 0 a 215, vazio = posições da cena)','')
+ const g=ui.cols(portals),scene=ui.select(g,'Leva para',scenes.map(x=>[x.id,x.title])),label=ui.input(g,'Nome','Escada'),to=ui.input(g,'Chegada (número da casa no destino, vazio = posições da cena)','')
  const hidden=ui.input(portals,'Portal escondido dos jogadores','','checkbox')
- button(portals,'Colocar portal no mapa',()=>{d.close();choose('Clique onde fica o portal',p=>{send({action:'lendasPortal',cell:p.x+18*p.y,scene:scene.value,label:label.value,to:to.value,hidden:hidden.checked})})})
+ button(portals,'Colocar portal no mapa',()=>{d.close();choose('Clique onde fica o portal',p=>{send({action:'lendasPortal',cell:Cartography.cell(p,state.ext),scene:scene.value,label:label.value,to:to.value,hidden:hidden.checked})})})
  }
  // Terreno especial e armadilhas
  const ter=detailsBox(body,'Terreno especial e armadilhas · '+(f.terrain||[]).length)
@@ -81,8 +81,8 @@ function mapPanel(){
  const save=ui.select(g,'Salvaguarda',[['','Sem teste'],['0','FOR'],['1','DES'],['2','CON'],['3','INT'],['4','SAB'],['5','CAR']],'1'),dc=ui.input(g,'CD',13,'number')
  ui.desc(ter,'Armadilhas ficam escondidas até alguém pisar. Quem entra na casa faz a salvaguarda e sofre o dano na hora (metade no sucesso).')
  const r=ui.row(ter)
- button(r,'Marcar casas',()=>{d.close();choose('Clique nas casas · Esc termina',p=>{send({action:'lendasTerrain',cell:p.x+18*p.y,kind:kind.value,formula:formula.value,type:type.value,save:save.value,dc:+dc.value});return 'more'})})
- button(r,'Apagar casas',()=>{d.close();choose('Clique nas casas para limpar · Esc termina',p=>{send({action:'lendasTerrain',cell:p.x+18*p.y,remove:true});return 'more'})})
+ button(r,'Marcar casas',()=>{d.close();choose('Clique nas casas · Esc termina',p=>{send({action:'lendasTerrain',cell:Cartography.cell(p,state.ext),kind:kind.value,formula:formula.value,type:type.value,save:save.value,dc:+dc.value});return 'more'})})
+ button(r,'Apagar casas',()=>{d.close();choose('Clique nas casas para limpar · Esc termina',p=>{send({action:'lendasTerrain',cell:Cartography.cell(p,state.ext),remove:true});return 'more'})})
  // Luz
  const lb=detailsBox(body,'Escuridão e luzes · '+(state.ext?.lights||[]).length)
  ui.desc(lb,'Com a escuridão ligada, os jogadores só veem casas iluminadas (luzes do mapa e tochas carregadas) ou ao alcance da visão no escuro. Funciona junto com o raio de visão.')
@@ -90,21 +90,36 @@ function mapPanel(){
  dark.onchange=()=>send({action:'lendasLight',dark:dark.checked})
  const lr=ui.cols(lb),radius=ui.input(lr,'Raio da luz (casas)',4,'number')
  const rr=ui.row(lb)
- button(rr,'Pôr ou tirar luzes',()=>{d.close();choose('Clique para acender ou apagar · Esc termina',p=>{send({action:'lendasLight',cell:p.x+18*p.y,r:+radius.value});return 'more'})})
+ button(rr,'Pôr ou tirar luzes',()=>{d.close();choose('Clique para acender ou apagar · Esc termina',p=>{send({action:'lendasLight',cell:Cartography.cell(p,state.ext),r:+radius.value});return 'more'})})
  button(rr,'Apagar todas',()=>send({action:'lendasLight',clear:true}))
+ // Tamanho do mapa
+ if(gm){
+ const C=Cartography.cols(state.ext),R=Cartography.rows(state.ext)
+ const sz=detailsBox(body,'Tamanho do mapa · '+C+' × '+R)
+ ui.desc(sz,'De '+Cartography.MIN_COLS+' × '+Cartography.MIN_ROWS+' até '+Cartography.MAX_COLS+' × '+Cartography.MAX_ROWS+' casas. O canto de cima à esquerda fica no lugar e tudo o que está no mapa acompanha. Ao diminuir, traga antes as peças para dentro; paredes, pinturas, luzes e marcas que ficarem de fora são apagadas. Uma imagem de fundo estica para o novo formato.')
+ const sg=ui.cols(sz),cols=ui.input(sg,'Colunas',C,'number'),rows=ui.input(sg,'Linhas',R,'number')
+ cols.min=Cartography.MIN_COLS;cols.max=Cartography.MAX_COLS;rows.min=Cartography.MIN_ROWS;rows.max=Cartography.MAX_ROWS
+ const sr=ui.row(sz)
+ button(sr,'Mudar tamanho',async()=>{
+ const c=+cols.value,r=+rows.value
+ if((c<C||r<R)&&!confirm('Diminuir o mapa apaga o que ficar fora de '+c+' × '+r+'. Continuar?'))return
+ if(await send({action:'lendasMapSize',cols:c,rows:r}))reopen(mapPanel)
+ })
+ button(sr,'Padrão 18 × 12',async()=>{if(await send({action:'lendasMapSize',cols:18,rows:12}))reopen(mapPanel)})
+ }
 }
 
 // Desenho sobre o mapa
 function overlay(){
  board.querySelectorAll('.mapFeat').forEach(el=>el.remove())
  const f=F(),e=state.ext||{}
- const put=(cell,txt,cls,title)=>{const el=ui.el(board,'span',txt,'mapFeat '+cls);positionGrid(el,cell%18,Math.floor(cell/18),e);if(title)el.title=title;return el}
+ const put=(cell,txt,cls,title)=>{const el=ui.el(board,'span',txt,'mapFeat '+cls);positionCell(el,cell,e);if(title)el.title=title;return el}
  for(const x of f.terrain||[])put(x.cell,TERRAIN[x.kind]?.[1]||'',
  'terr-'+x.kind+(x.hidden?' hiddenTrap':''),TERRAIN[x.kind]?.[0]+(x.formula?' · '+x.formula:''))
  for(const x of f.portals||[])put(x.cell,'🌀','portal'+(x.hidden?' hiddenTrap':''),x.label)
  for(const x of f.chests||[])put(x.cell,x.opened?'🔓':x.locked?'🔒':'📦','chest',x.label)
- for(const x of f.pins||[])put(x.x+18*x.y,'📌','pin'+(x.secret?' hiddenTrap':''),x.text)
- if(state.gm)for(const L of e.lights||[]){const el=put(L.x+18*L.y,'💡','light','Luz · '+L.r+' casas');el.style.setProperty('--r',L.r)}
+ for(const x of f.pins||[])put(Cartography.cell(x,e),'📌','pin'+(x.secret?' hiddenTrap':''),x.text)
+ if(state.gm)for(const L of e.lights||[]){const el=put(Cartography.cell(L,e),'💡','light','Luz · '+L.r+' casas');el.style.setProperty('--r',L.r)}
  for(const t of board.querySelectorAll('.token')){
  const c=state.party.find(p=>t.title.startsWith(p.name+' · '))
  if(!c)continue

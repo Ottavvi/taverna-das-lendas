@@ -93,10 +93,10 @@ function act(s,a,c,gm,user,l){
  break}
  // ── Bloco 17 · câmera e cenário destrutível ──
  case 'lendasCamera':
- must(gm);l.camera={x:int(a.x,0,17),y:int(a.y,0,11),at:Date.now()};break
+ must(gm);l.camera={x:int(a.x,0,require('./geometry.js').cols(ext)-1),y:int(a.y,0,require('./geometry.js').rows(ext)-1),at:Date.now()};break
  case 'lendasBreak':{
  must(gm)
- const cell=int(a.cell,0,215),b=(ext.blocks||[]).find(x=>x.cell===cell)
+ const cell=int(a.cell,0,require('./geometry.js').size(ext)-1),b=(ext.blocks||[]).find(x=>x.cell===cell)
  must(b,'Não há parede ou porta nesta casa.')
  ext.blocks=ext.blocks.filter(x=>x!==b)
  ext.features??={};ext.features.terrain=[...(ext.features.terrain||[]).filter(x=>x.cell!==cell),{cell,kind:'dificil'}]

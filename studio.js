@@ -295,7 +295,7 @@ function coords(ev){
 }
 function onGrid(p,r,text,cls){
  const el=ui.el(board,'span',text,cls)
- Object.assign(el.style,{left:(p.x+.5)*100/18+'%',top:(p.y+.5)*100/12+'%',width:(r*2+1)*100/18+'%'})
+ Object.assign(el.style,{width:(r*2+1)*100/Cartography.cols(state.ext)+'%'})
  positionGrid(el,p.x,p.y,state.ext);return el
 }
 board.addEventListener('click',ev=>{
@@ -310,7 +310,7 @@ board.addEventListener('click',ev=>{
  onGrid(p,0,'B','measure')
  modeBar.textContent=cells+' casas · '+(cells*1.5).toLocaleString('pt-BR')+' m · clique em Régua para sair'
  firstPoint=null
- }else if(['door','wall','secret','reveal'].includes(mapMode)){sync({action:'block',cell:p.x+18*p.y,type:mapMode})}else{
+ }else if(['door','wall','secret','reveal'].includes(mapMode)){sync({action:'block',cell:Cartography.cell(p,state.ext),type:mapMode})}else{
  sync({action:'mark',...p,radius:markRadius,label:markLabel})
  setMode('')
  }

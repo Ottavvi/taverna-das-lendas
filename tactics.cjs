@@ -31,7 +31,7 @@ function objectsInTheWay(s,from,to,e){
  const hits=new Set(),[ax,ay]=[from.x+.5,from.y+.5],[bx,by]=[to.x+.5,to.y+.5]
  const steps=Math.ceil(Math.hypot(bx-ax,by-ay)*6)
  for(let i=1;i<steps;i++){
- const x=Math.floor(ax+(bx-ax)*i/steps),y=Math.floor(ay+(by-ay)*i/steps),cell=x+18*y
+ const x=Math.floor(ax+(bx-ax)*i/steps),y=Math.floor(ay+(by-ay)*i/steps),cell=map.cell({x,y},e)
  if((x!==from.x||y!==from.y)&&(x!==to.x||y!==to.y)&&tiles.has(cell))hits.add(tiles.get(cell))
  }
  return [...hits]

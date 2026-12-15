@@ -81,7 +81,7 @@ async function timelinePanel(){
  const r=ui.row(card)
  const save=cell=>send({action:'lendasEntryLink',entry:e.id,who:who.filter(([,c])=>c.checked).map(([id])=>id),cell})
  button(r,'Ligar às fichas marcadas',()=>save(ln?.cell??''))
- button(r,'Marcar no mapa',()=>{d.close();modeBar.textContent='Clique no lugar de '+e.title;pick=p=>save(p.x+18*p.y)})
+ button(r,'Marcar no mapa',()=>{d.close();modeBar.textContent='Clique no lugar de '+e.title;pick=p=>save(Cartography.cell(p,state.ext))})
  if(ln?.cell!=null)button(r,'Tirar do mapa',()=>save(''))
  if(e.type==='Missão')missionBox(card,e,entries)
  }
@@ -137,7 +137,7 @@ function overlay(){
  board.querySelectorAll('.chronFeat').forEach(el=>el.remove())
  for(const [,v] of Object.entries(L().entryLinks||{})){
  if(v.cell==null)continue
- const el=ui.el(board,'span','📜','mapFeat chronFeat');positionGrid(el,v.cell%18,Math.floor(v.cell/18),state.ext);el.title=v.title
+ const el=ui.el(board,'span','📜','mapFeat chronFeat');positionCell(el,v.cell,state.ext);el.title=v.title
  }
 }
 const mail=launch('Correio',mailPanel),tl=launch('Linha do tempo',timelinePanel),rt=launch('Rotinas',routinePanel)

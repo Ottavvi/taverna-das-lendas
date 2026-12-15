@@ -213,7 +213,7 @@ function counter(s,a,c,gm,user,l){
 function act(s,a,c,gm,user,l){
  data(l)
  const ext=s.ext||{},ed=s.edition||'5e',legacy=ed==='3.5'
- const mask=geo.mask(s,user,gm),hidden=t=>mask.has(t.x+18*t.y)
+ const mask=geo.mask(s,user,gm),hidden=t=>mask.has(geo.cell(t,ext))
  const legend=l.legend
  switch(a.action){
  case 'lendasCast':{
@@ -254,7 +254,7 @@ function act(s,a,c,gm,user,l){
  const directed=p.area&&(p.area.shape==='cone'||p.area.shape==='line')
  let cells=null
  if(p.area){
- const center=p.self&&!directed?{x:c.x,y:c.y}:{x:int(a.x,0,17),y:int(a.y,0,11)}
+ const center=p.self&&!directed?{x:c.x,y:c.y}:{x:int(a.x,0,geo.cols(ext)-1),y:int(a.y,0,geo.rows(ext)-1)}
  if(!p.self&&!directed)must(geo.dist(c,center,ext)<=p.rangeCells&&!geo.obstructed(c,center,ext,false),'Centro fora do alcance ou atrás de uma parede.')
  cells=geo.area(center,p.area.size,ext,[],p.area.shape,{x:c.x,y:c.y})
  must(cells.length,'Escolha uma direção diferente da posição de quem conjura.')
@@ -265,7 +265,7 @@ function act(s,a,c,gm,user,l){
  const t=s.party.find(v=>v.id===id)
  must(t&&(gm||!hidden(t)),'Alvo indisponível.')
  must(p.kind==='attack'||p.darts||!targets.includes(t),'Alvo repetido.')
- if(cells)must(cells.includes(t.x+18*t.y),t.name+' está fora da área.')
+ if(cells)must(cells.includes(geo.cell(t,ext)),t.name+' está fora da área.')
  else if(p.self&&!p.touch)must(t===c,'Esta magia afeta só quem conjura.')
  else if(t!==c)must(require('./mapas.cjs').reach(c,t,ext)<=Math.max(1,p.rangeCells)&&!geo.obstructed(c,t,ext,false),t.name+' está fora do alcance ou sem linha de visão.')
  targets.push(t)

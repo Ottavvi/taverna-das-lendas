@@ -178,13 +178,13 @@ const handler=async(req,res)=>{
  // Modo TV: mesmo para o mestre, a tela mostra apenas o que os jogadores veem.
  const tv=!post&&req.headers['x-view']==='tv',seeAll=gm&&!tv
  let mask=cart.mask(s,user,seeAll)
- const hidden=t=>mask.has(t.x+18*t.y)
+ const hidden=t=>mask.has(cart.cell(t,s.ext))
  const c=s.party.find(t=>t.id===a.id)
  if(gm&&req.headers['x-bestiary']==='list'&&!post)return send({entries:s.bestiary||[]})
  if(post&&a.action!=='claim'){
  check(!a.id||(c&&(gm||c.owner===user)))
  if(s.lendas?.rulesLock&&['edition','lendasHomebrewSpell'].includes(a.action))throw Error('As regras estão travadas durante a sessão. Destrave em Mestre → Regras e sessão.')
- if(s.pending&&(['areaCast','lendasCast','lendasCastApply','lendasLegendUse','lendasLair','paintLayer','begin','next','finish','edition','scene','attack','dungeon','remove','status','resolveAid','recover','map','fog','visibility','access','link','move'].includes(a.action)||c?.id===s.pending.target&&['save','health'].includes(a.action)))throw Error('Resolva o dano pendente em Reações antes de continuar.')
+ if(s.pending&&(['areaCast','lendasCast','lendasCastApply','lendasLegendUse','lendasLair','paintLayer','begin','next','finish','edition','scene','attack','dungeon','remove','status','resolveAid','recover','map','lendasMapSize','fog','visibility','access','link','move'].includes(a.action)||c?.id===s.pending.target&&['save','health'].includes(a.action)))throw Error('Resolva o dano pendente em Reações antes de continuar.')
  const name=c?.name||(gm?'Mestre':user),turnBefore=s.turn
  lendas.snapshot(s,a,c?.name)
  if(lendas.act(s,a,c,gm,user)){}
@@ -200,16 +200,16 @@ const handler=async(req,res)=>{
  else if(gm&&a.action==='visibility'){s.public=!s.public;s.invite=key();if(!s.public){s.members=[];s.assistants=[]}}
  else if(gm&&a.action==='map'){s.ext.tiles=[];require('./layers').reset(s);s.map=num(a.map,1);s.fog=[];s.ext.image='';s.ext.marks=[];s.ext.blocks=[];s.ext.features={};s.ext.lights=[];s.ext.dark=false}
  else if(gm&&a.action==='fog'){
- if(a.mode==='all')s.fog=Array.from({length:216},(_,i)=>i)
+ if(a.mode==='all')s.fog=Array.from({length:cart.size(s.ext)},(_,i)=>i)
  else if(a.mode==='clear')s.fog=[]
- else{const i=num(a.cell,215);s.fog=s.fog.includes(i)?s.fog.filter(x=>x!==i):[...s.fog,i]}
+ else{const i=num(a.cell,cart.size(s.ext)-1);s.fog=s.fog.includes(i)?s.fog.filter(x=>x!==i):[...s.fog,i]}
  }
  else if(gm&&a.action==='remove'&&c){s.party=s.party.filter(t=>t!==c);if(s.turn===c.id){delete s.turn;s.round=0}}
  else if(['languageMessage','mindMessage'].includes(a.action))require('./session-tools.cjs').speak(s,a,c,user,gm,hidden)
  else if(a.action==='chat'&&clean(a.msg))s.log.push([name,clean(a.msg,800)])
  else if(a.action==='move'&&c){
  check(gm||!(c.conditions||[]).some(x=>['restrained','paralyzed','stunned','unconscious'].includes(x.effect)),'Movimento impedido pela condição. O mestre pode reposicionar a peça.')
- const pos={x:num(a.x,17),y:num(a.y,11)}
+ const pos={x:num(a.x,cart.cols(s.ext)-1),y:num(a.y,cart.rows(s.ext)-1)}
  check(gm||!cart.obstructed(c,pos,s.ext),'O caminho está bloqueado.')
  check(gm||!hidden(pos),'Área coberta pela névoa')
  const from={x:c.x,y:c.y},turns=require('./rounds.cjs')
@@ -234,8 +234,10 @@ const handler=async(req,res)=>{
  }else if(c)Object.assign(c,data,gm?{npc:!!a.npc}:{})
  else{
  check(s.party.length<60,'Limite de personagens atingido')
- let i=0;while(s.party.some(t=>t.x===(7+i)%18&&t.y===(9+Math.floor(i/18))%12))i++
- s.party.push({...data,id:crypto.randomUUID(),owner:leader?.owner||user,npc:leader?!!leader.npc:gm&&!!a.npc,x:(7+i)%18,y:(9+Math.floor(i/18))%12})}
+ // Peças novas entram perto do canto de baixo à esquerda (casa 7,9 no mapa padrão), sem empilhar.
+ const C=cart.cols(s.ext),R=cart.rows(s.ext),spot=i=>({x:(Math.min(7,C-1)+i)%C,y:(Math.min(9,R-1)+Math.floor(i/C))%R})
+ let i=0;while(i<C*R&&s.party.some(t=>t.x===spot(i).x&&t.y===spot(i).y))i++
+ s.party.push({...data,id:crypto.randomUUID(),owner:leader?.owner||user,npc:leader?!!leader.npc:gm&&!!a.npc,...spot(i)})}
  }else throw Error('Ação inválida')
  lendas.afterTurn(file,s,turnBefore);lendas.tally(s);lendas.notes(s)
  if(!s.lastBackup||Date.now()-s.lastBackup>900000||['legacy','remove','visibility','finish','dungeon','map','mapImage','awardEncounter','planEncounter'].includes(a.action)){

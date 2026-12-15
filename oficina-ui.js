@@ -170,7 +170,7 @@ function scenePanel(){
  ui.desc(body,'Chamar a atenção leva a tela de todos para um ponto do mapa (quem desligou em Organizar ferramentas não é movido). Derrubar transforma uma parede ou porta em escombros.')
  const r=ui.row(body)
  button(r,'Chamar a atenção para um ponto',()=>{d.close();choose('Clique no ponto do mapa',p=>send({action:'lendasCamera',x:p.x,y:p.y}))})
- button(r,'Derrubar parede ou porta',()=>{d.close();choose('Clique na parede ou porta',p=>send({action:'lendasBreak',cell:p.x+18*p.y}))})
+ button(r,'Derrubar parede ou porta',()=>{d.close();choose('Clique na parede ou porta',p=>send({action:'lendasBreak',cell:Cartography.cell(p,state.ext)}))})
  const p=store.get(prefKey,{})
  const follow=ui.input(body,'Seguir a câmera do mestre nesta tela','','checkbox');follow.checked=!p.noCamera
  follow.onchange=()=>{p.noCamera=!follow.checked;store.set(prefKey,p)}

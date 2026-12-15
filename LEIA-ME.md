@@ -127,6 +127,7 @@ Para conferir: node test-grimorio.cjs
   - Escuridão: os jogadores só veem o que está iluminado ou ao alcance da visão no escuro.
   - Portais: guarde cada andar como cena em Ambiente. O portal leva o grupo para a cena e coloca todos na chegada. Um mapa novo começa sem portais, baús e luzes.
   - Anotações presas ao mapa (as do mestre podem ser secretas).
+  - Tamanho do mapa (só o mestre): de 8 × 6 até 40 × 30 casas. O canto de cima à esquerda fica no lugar e tudo acompanha. Para diminuir, traga antes as peças para dentro. Mapas com mais de 24 colunas abrem com rolagem; o zoom desce até 50% para ver o mapa inteiro.
 
 Para conferir: node test-acesso.cjs, node test-mapas.cjs e node test-grimorio.cjs
 

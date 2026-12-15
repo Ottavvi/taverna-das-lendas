@@ -1,13 +1,13 @@
 <!doctype html><html lang="pt-BR"><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#12100d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taverna das Lendas · Mesa de RPG</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath fill='%23140d0a' stroke='%23f2c67f' stroke-width='2' d='M16 1 31 9V27L16 35 1 27V9ZM16 1 5 24H27ZM1 9 27 24 31 9 5 24 1 9M5 24 16 35 27 24'/%3E%3C/svg%3E">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101417;color:#edeae0;font:14px system-ui;--gold:#edc483;--line:#343a3e}header,footer,.row,form{display:flex;align-items:center;gap:10px}header{height:70px;padding:0 3%;border-bottom:1px solid var(--line)}strong{font: bold 23px Georgia;letter-spacing:4px;color:var(--gold)}svg{width:34px;stroke:var(--gold);fill:none}button,input,select,textarea,dialog{font:inherit;background:#20262a;color:inherit;border:1px solid #41484b;border-radius:7px;padding:10px 13px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,.active{border-color:var(--gold);color:var(--gold)}.gold{background:var(--gold);color:#251c10;border:none}.gold:hover{background:#ffdc99;color:black}.push{margin-left:auto}main{display:grid;grid-template-columns:1fr 330px;gap:20px;padding:22px 3%;max-width:1700px;margin:auto}section{min-width:0}h1,h2{font:normal 28px Georgia;margin:0}h2{font-size:21px}small,label{color:#adb7b9}#board{position:relative;aspect-ratio:1.5;background:url(mapa.png) center/cover;border-radius:10px;margin:16px 0;box-shadow:inset 0 0 40px #0007;cursor:crosshair}.grid:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);background-size:calc(100% / 18) calc(100% / 12)}
-.token{position:absolute;transform:translate(-50%,-50%);width:5%;aspect-ratio:1;padding:0;border-radius:50%;background:#14212c;border:2px solid var(--gold);box-shadow:0 3px 9px black;font:bold clamp(12px,2vw,28px) Georgia}.active.token{outline:3px solid white}
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#edeae0;font:14px system-ui;--gold:#edc483;--line:#343a3e}header,footer,.row,form{display:flex;align-items:center;gap:10px}header{height:70px;padding:0 3%;border-bottom:1px solid var(--line)}strong{font: bold 23px Georgia;letter-spacing:4px;color:var(--gold)}svg{width:34px;stroke:var(--gold);fill:none}button,input,select,textarea,dialog{font:inherit;background:#20262a;color:inherit;border:1px solid #41484b;border-radius:7px;padding:10px 13px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,.active{border-color:var(--gold);color:var(--gold)}.gold{background:var(--gold);color:#251c10;border:none}.gold:hover{background:#ffdc99;color:black}.push{margin-left:auto}main{display:grid;grid-template-columns:1fr 330px;gap:20px;padding:22px 3%;max-width:1700px;margin:auto}section{min-width:0}h1,h2{font:normal 28px Georgia;margin:0}h2{font-size:21px}small,label{color:#adb7b9}#board{position:relative;aspect-ratio:1.5;background:url(mapa.png) center/cover;border-radius:10px;margin:16px 0;box-shadow:inset 0 0 40px #0007;cursor:crosshair}.grid:before{content:'';position:absolute;inset:0;background:linear-gradient(#fff3 1px,transparent 1px),linear-gradient(90deg,#fff3 1px,transparent 1px);background-size:calc(100% / var(--cols,18)) calc(100% / var(--rows,12))}
+.token{position:absolute;transform:translate(-50%,-50%);width:calc(90% / var(--cols,18));aspect-ratio:1;padding:0;border-radius:50%;background:#14212c;border:2px solid var(--gold);box-shadow:0 3px 9px black;font:bold clamp(12px,2vw,28px) Georgia}.active.token{outline:3px solid white}
 aside,footer{background:#181e22;border:1px solid var(--line);border-radius:11px;padding:16px}aside{display:flex;flex-direction:column;gap:14px;min-height:510px}#party{max-height:180px;overflow:auto}#party button{text-align:left;margin:3px 0}#log{flex:1;height:0;min-height:160px;overflow:auto;overflow-wrap:anywhere}p{line-height:1.55;margin:6px 0 18px;white-space:pre-wrap}b{color:var(--gold)}em{float:right;font:bold 24px Georgia;color:var(--gold)}footer{flex-wrap:wrap;justify-content:center;padding:10px}footer button{padding:9px 12px}input,textarea{width:100%}#mod{width:65px}dialog{width:min(420px,95%);padding:24px}dialog::backdrop{background:#000a}#sheet{display:grid}textarea{height:125px}select{max-width:150px}hr{width:100%;border:0;border-top:1px solid var(--line)}
 @media(max-width:950px){main{grid-template-columns:1fr}aside{height:550px}header{gap:5px}strong{font-size:16px}header button{padding:8px;font-size:12px}h1{font-size:22px}header svg{display:none}footer{gap:5px}}
 #frame{max-height:70vh}section:fullscreen{background:#101417;overflow:auto;padding:14px}section:fullscreen #frame{max-height:75vh}@media(max-width:500px){.row{flex-wrap:wrap}header small{font-size:0}}
 [hidden]{display:none!important}body{min-height:100vh}header,.row{flex-wrap:wrap;height:auto}header{padding-block:12px}header button{padding:8px}
 #home{max-width:960px;margin:6vh auto;padding:24px}#loginBox{max-width:420px;margin:auto;background:#10161bef;padding:32px;border:1px solid #ad8656;border-radius:14px}body.home{background:linear-gradient(#0a1016aa,#101417fa),url(mapa.png) center/cover fixed}
-#home form,#sheet{display:grid;gap:14px}#home h1,#home h2,details{margin:14px 0}#home h1{font-size:36px}input[type=checkbox]{width:auto;accent-color:var(--gold)}#rooms,#maps,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#rooms{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#rooms button,#maps button{text-align:left;white-space:pre-line;line-height:1.8;background-size:cover;background-position:center;padding:30px 16px;font-size:16px;overflow-wrap:anywhere}#home form:not(#auth){background:#181e22;padding:20px;border-radius:12px}#notice{color:#ffcc96;text-align:center}#modal,#catalog{width:min(780px,96vw)}summary{cursor:pointer;color:var(--gold);font-size:17px;padding:10px 0;border-top:1px solid var(--line)}label{display:block}label input,label textarea{margin-top:4px}textarea{height:85px}.cols button{padding:6px}.mist{position:absolute;background:#101721;pointer-events:none;width:5.61%;height:8.4%;z-index:1;box-shadow:0 0 1px #101721}.master .mist{opacity:.66;border:1px solid #8492a733}.shadeLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.7;filter:blur(5px)}.master .token{z-index:2}.npc{background:#712c27}#tools{margin-top:12px}#tools button{font-size:12px;padding:7px}#result{position:fixed;top:26%;left:calc(50% - 100px);pointer-events:none;z-index:20;width:200px}#party{flex-shrink:0}#frame{border-radius:10px}#title{overflow-wrap:anywhere}#catalog button{margin:4px}#account{color:var(--gold)}#home p{color:#d1d4d4}
+#home form,#sheet{display:grid;gap:14px}#home h1,#home h2,details{margin:14px 0}#home h1{font-size:36px}input[type=checkbox]{width:auto;accent-color:var(--gold)}#rooms,#maps,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}#rooms{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#rooms button,#maps button{text-align:left;white-space:pre-line;line-height:1.8;background-size:cover;background-position:center;padding:30px 16px;font-size:16px;overflow-wrap:anywhere}#home form:not(#auth){background:#181e22;padding:20px;border-radius:12px}#notice{color:#ffcc96;text-align:center}#modal,#catalog{width:min(780px,96vw)}summary{cursor:pointer;color:var(--gold);font-size:17px;padding:10px 0;border-top:1px solid var(--line)}label{display:block}label input,label textarea{margin-top:4px}textarea{height:85px}.cols button{padding:6px}.mist{position:absolute;background:#101721;pointer-events:none;width:calc(101% / var(--cols,18));height:calc(100.8% / var(--rows,12));z-index:1;box-shadow:0 0 1px #101721}.master .mist{opacity:.66;border:1px solid #8492a733}.shadeLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.7;filter:blur(5px)}.master .token{z-index:2}.npc{background:#712c27}#tools{margin-top:12px}#tools button{font-size:12px;padding:7px}#result{position:fixed;top:26%;left:calc(50% - 100px);pointer-events:none;z-index:20;width:200px}#party{flex-shrink:0}#frame{border-radius:10px}#title{overflow-wrap:anywhere}#catalog button{margin:4px}#account{color:var(--gold)}#home p{color:#d1d4d4}
 #codex{width:min(1080px,96vw)}#intake{width:min(640px,96vw)}#intake textarea{height:180px}#intake .row,#manuals .row{margin:14px 0}#split{display:grid;grid-template-columns:30% 1fr;gap:20px;margin:18px 0}#hits,#record,#reading{overflow:auto;max-height:56vh;overflow-wrap:anywhere}#hits button,#reading button{display:block;width:100%;text-align:left;margin:4px 0}#record{padding:12px 20px;background:#141a1e;border-radius:10px}#query{flex:1;min-width:130px}#record h3,a,#progress{color:var(--gold)}#record h3{font:24px Georgia}#codex select{max-width:220px}#record p{white-space:pre-line}#system{font-size:12px}#record button{margin:6px}#record .row b{border:1px solid #454847;padding:8px;border-radius:6px}
 @media(max-width:720px){#split{display:block}#hits{max-height:18vh}#record{margin-top:10px;max-height:42vh}dialog{padding:14px}}
 </style>
@@ -255,16 +255,20 @@ function render(){
  turn.textContent=current?'Vez de '+current.name+(s.gm?' · Avançar →':''):'Iniciar turnos'
  party.replaceChildren();board.replaceChildren();actor.replaceChildren(new Option(s.gm?'Mestre':s.user,''))
  board.classList.toggle('master',s.gm)
+ // Tamanho do mapa: as medidas das casas no CSS usam estas variáveis.
+ board.style.aspectRatio=Cartography.ratio(s.ext)
+ for(const [k,v] of [['--cols',Cartography.cols(s.ext)],['--rows',Cartography.rows(s.ext)],['--ratio',Cartography.ratio(s.ext)]])board.style.setProperty(k,v)
+ if(board.dataset.cols!==String(Cartography.cols(s.ext))){board.dataset.cols=Cartography.cols(s.ext);zoom=100;scale.textContent='100%';board.style.width=mapStretch()>1?100*mapStretch()+'%':''}
  board.style.backgroundImage=s.map?'url(forja.png)':'url(mapa.png)'
  for(const i of s.fog){
- const tile=document.createElement('div');tile.className='mist';tile.style.left=i%18*100/18+'%';tile.style.top=Math.floor(i/18)*100/12+'%';board.append(tile)
+ const tile=document.createElement('div');tile.className='mist';const p=Cartography.at(i,s.ext);tile.style.left=p.x*100/Cartography.cols(s.ext)+'%';tile.style.top=p.y*100/Cartography.rows(s.ext)+'%';board.append(tile)
  }
  // Sombra (só o mestre recebe): onde nenhuma luz chega num mapa no escuro. Uma camada só, com a borda esfumaçada.
  // No mapa hexagonal, quem desenha é o atlas.js.
  if(s.shade?.length&&s.ext?.grid!=='Hexagonal'){
- const layer=document.createElement('canvas');layer.className='shadeLayer';layer.width=1800;layer.height=1200
+ const layer=document.createElement('canvas');layer.className='shadeLayer';layer.width=100*Cartography.cols(s.ext);layer.height=100*Cartography.rows(s.ext)
  const g=layer.getContext('2d');g.fillStyle='#03060d'
- for(const i of s.shade)g.fillRect(i%18*100,Math.floor(i/18)*100,100,100)
+ for(const i of s.shade){const p=Cartography.at(i,s.ext);g.fillRect(p.x*100,p.y*100,100,100)}
  board.append(layer)
  }
  if(!s.party.length)party.textContent='Adicione o primeiro aventureiro.'
@@ -281,7 +285,7 @@ function render(){
  const bar=document.createElement('i');bar.style.setProperty('--hp',Math.min(100,c.hp*100/(Number(c.fields?.bio4)||c.hp||1))+'%');t.append(bar)
  const list=(c.conditions||[]).map(k=>k.label+' ('+k.rounds+')').join(', ')
  if(list)b.textContent+=' · '+list
- t.title=c.name+' · '+c.hp+' PV '+list;t.className='token'+(s.turn===c.id?' current':'')+(selected===c.id?' active':'')+(c.npc?' npc':'');t.style.left=(c.x+.5)*100/18+'%';t.style.top=(c.y+.5)*100/12+'%'
+ t.title=c.name+' · '+c.hp+' PV '+list;t.className='token'+(s.turn===c.id?' current':'')+(selected===c.id?' active':'')+(c.npc?' npc':'');t.style.left=(c.x+.5)*100/Cartography.cols(s.ext)+'%';t.style.top=(c.y+.5)*100/Cartography.rows(s.ext)+'%'
  }
  renderExtras(s);actor.value=selected
  const l=$('log')
@@ -296,7 +300,10 @@ function render(){
  }
  l.scrollTop=l.scrollHeight
 }
-function zoomMap(delta){zoom=delta?Math.max(100,Math.min(250,zoom+delta)):100;board.style.width=scale.textContent=zoom+'%'}
+// Mapas com mais de 24 colunas abrem mais largos que a tela, com rolagem, para as casas não ficarem minúsculas.
+// O zoom pode então descer abaixo de 100% para ver o mapa inteiro.
+const mapStretch=()=>Math.max(1,Cartography.cols(state?.ext)/24)
+function zoomMap(delta){const k=mapStretch();zoom=delta?Math.max(k>1?50:100,Math.min(250,zoom+delta)):100;board.style.width=zoom*k+'%';scale.textContent=zoom+'%'}
 actor.onchange=()=>choose(actor.value)
 grid.onclick=()=>{grid.classList.toggle('active',board.classList.toggle('grid'));render()}
 brush.onclick=()=>{painting=!painting;brush.classList.toggle('active',painting);brush.textContent=painting?'Concluir névoa':'Editar névoa';render()}
@@ -304,7 +311,7 @@ function fog(mode){sync({action:'fog',mode})}
 privacy.onclick=()=>{if(confirm(state.public?'Fechar acesso e exigir novos convites dos jogadores?':'Permitir entrada de todas as contas do servidor?'))sync({action:'visibility'})}
 board.onclick=e=>{
  const {x,y}=coords(e)
- if(painting)return sync({action:'fog',cell:x+y*18})
+ if(painting)return sync({action:'fog',cell:Cartography.cell({x,y},state.ext)})
  if(!selected)return alert('Selecione seu personagem no grupo para movê-lo.')
  sync({action:'move',x,y})
 }

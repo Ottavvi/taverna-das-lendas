@@ -1,4 +1,4 @@
-const turns=require('./rounds.cjs')
+const turns=require('./rounds.cjs'),geo=require('./geometry.js')
 const {randomInt,randomUUID}=require('node:crypto')
 const fs=require('node:fs')
 const trim=(v,n=80)=>String(v??'').trim().slice(0,n)
@@ -28,7 +28,7 @@ function adjust(t,amount){
 function visible(s,gm,user,hidden){
  const ext=s.ext||{}
  const economy=s.region&&ext.stock?.length?require("./archive.cjs").world(s):null
- return {paintingState:gm?{version:s.paintVersion||0,undo:s.paintHistory?.undo.length||0,redo:s.paintHistory?.redo.length||0}:undefined,encounter:gm?s.encounter:undefined,round:s.round||0,ext:{...ext,tiles:(ext.tiles||[]).filter(t=>gm||!hidden({x:t.cell%18,y:Math.floor(t.cell/18)})),stock:ext.stock?.map(i=>({...i,price:require('./archive.cjs').price(s,i,economy)})),scenes:gm?(ext.scenes||[]).map(({id,title})=>({id,title})):undefined,blocks:(ext.blocks||[]).filter(k=>gm||!hidden({x:k.cell%18,y:Math.floor(k.cell/18)})),secret:gm?ext.secret:undefined,
+ return {paintingState:gm?{version:s.paintVersion||0,undo:s.paintHistory?.undo.length||0,redo:s.paintHistory?.redo.length||0}:undefined,encounter:gm?s.encounter:undefined,round:s.round||0,ext:{...ext,tiles:(ext.tiles||[]).filter(t=>gm||!hidden(geo.at(t.cell,ext))),stock:ext.stock?.map(i=>({...i,price:require('./archive.cjs').price(s,i,economy)})),scenes:gm?(ext.scenes||[]).map(({id,title})=>({id,title})):undefined,blocks:(ext.blocks||[]).filter(k=>gm||!hidden({x:k.cell%18,y:Math.floor(k.cell/18)})),secret:gm?ext.secret:undefined,
  pages:(ext.pages||[]).filter(p=>gm||!p.secret),wallet:undefined,features:require('./mapas.cjs').visible(ext,gm,hidden),
  // Porta secreta: para os jogadores é só parede.
  blocks:(ext.blocks||[]).map(b=>!gm&&b.type==='secret'?{cell:b.cell,type:'wall'}:b),
@@ -79,7 +79,7 @@ function act(s,a,c,gm,user,hidden){
  must(gm)
  must(c&&!s.pending&&a.edition===s.edition,'Reabra a prévia da área.')
  const map=require('./geometry'),rules=require('./rules'),{roll,d20}=require('./rolling'),{enqueue}=require('./roll-server.cjs')
- const center={x:int(a.x,0,17),y:int(a.y,0,11)},radius=int(a.radius,1,12)
+ const center={x:int(a.x,0,geo.cols(ext)-1),y:int(a.y,0,geo.rows(ext)-1)},radius=int(a.radius,1,12)
  const shape=map.SHAPES.includes(a.shape)?a.shape:'sphere',directed=shape==='cone'||shape==='line'
  const cells=map.area(center,radius,ext,[],shape,{x:c.x,y:c.y})
  if(directed)must(cells.length,'Escolha uma direção diferente da posição de quem conjura.')
@@ -90,7 +90,7 @@ function act(s,a,c,gm,user,hidden){
  const result=roll(a.formula,die),amount=int(result.total,0,999)
  const changes=a.targets.map(row=>{
  const t=s.party.find(p=>p.id===row.id)
- must(t&&!seen.has(t.id)&&cells.includes(t.x+t.y*18)&&t.hp===row.hp&&t.x===row.x&&t.y===row.y,'Alvo alterado ou fora da área. Revise a seleção.')
+ must(t&&!seen.has(t.id)&&cells.includes(geo.cell(t,ext))&&t.hp===row.hp&&t.x===row.x&&t.y===row.y,'Alvo alterado ou fora da área. Revise a seleção.')
  seen.add(t.id)
  const bonus=save?int(row.bonus??rules.saveBonus(t,s.edition,index)??0,-99,99):0
  const check=save?roll(d20(row.mode,bonus),die):null
@@ -256,13 +256,14 @@ function act(s,a,c,gm,user,hidden){
  case 'paintLayer':require('./layers').apply(s,a,gm);break
  case 'dungeon':
  must(gm)
+ must(geo.cols(ext)>=18&&geo.rows(ext)>=12,'O gerador de masmorras precisa de um mapa com pelo menos 18 × 12 casas.')
  act(s,{action:'scene',title:'Antes da masmorra · '+new Date().toLocaleString('pt-BR')},c,gm,user,hidden)
  ext.tiles=[];require('./layers').reset(s);require('./dungeon.cjs')(s,a.seed)
  break
  case 'block':{
  must(gm);require('./layers').reset(s);ext.blocks??=[]
  if(a.clear){ext.blocks=[];break}
- const cell=int(a.cell,0,215),existing=ext.blocks.find(b=>b.cell===cell)
+ const cell=int(a.cell,0,geo.size(ext)-1),existing=ext.blocks.find(b=>b.cell===cell)
  ext.blocks=ext.blocks.filter(b=>b.cell!==cell)
  if(a.type==='wall'&&existing?.type!=='wall')ext.blocks.push({cell,type:'wall'})
  if(a.type==='door'&&existing?.type!=='open')ext.blocks.push({cell,type:existing?.type==='door'?'open':'door'})
@@ -274,18 +275,21 @@ function act(s,a,c,gm,user,hidden){
  if(a.entry){
  const scene=entry(ext.scenes);must(scene,'Cenário indisponível')
  require('./layers').reset(s);ext.tiles=[];s.map=scene.map;s.fog=scene.fog;Object.assign(ext,scene.options)
+ // Cenas antigas não guardavam o tamanho: eram 18 × 12.
+ ext.cols=scene.options.cols||null;ext.rows=scene.options.rows||null
  for(const t of s.party)if(scene.pos[t.id])Object.assign(t,scene.pos[t.id])
+ for(const t of s.party){t.x=Math.min(t.x,geo.cols(ext)-1);t.y=Math.min(t.y,geo.rows(ext)-1)}
  }else{
  must(trim(a.title)&&ext.scenes.length<30,'Informe um nome. Limite de 30 cenários.')
  const options={}
- for(const k of ['tiles','blocks','grid','radius','display','weather','sound','marks','image','type','features','lights','dark'])options[k]=ext[k]??null
+ for(const k of ['cols','rows','tiles','blocks','grid','radius','display','weather','sound','marks','image','type','features','lights','dark'])options[k]=ext[k]??null
  ext.scenes.push({id:randomUUID(),title:trim(a.title),options,map:s.map,fog:s.fog,pos:Object.fromEntries(s.party.map(t=>[t.id,{x:t.x,y:t.y}]))})
  }
  break}
  case 'mark':
  must(gm);ext.marks??=[]
  if(a.clear)ext.marks=[]
- else ext.marks=[...ext.marks,{x:int(a.x,0,17),y:int(a.y,0,11),r:int(a.radius,0,8),label:trim(a.label,32)}].slice(-40)
+ else ext.marks=[...ext.marks,{x:int(a.x,0,geo.cols(ext)-1),y:int(a.y,0,geo.rows(ext)-1),r:int(a.radius,0,8),label:trim(a.label,32)}].slice(-40)
  break
  case 'openMap':must(gm);ext.image='';ext.marks=[];break
  case 'mapImage':{

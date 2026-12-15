@@ -2,6 +2,8 @@ function positionGrid(el,x,y,e){
  const [u,v]=Cartography.point(x,y,e)
  el.style.left=u*100+'%';el.style.top=v*100+'%'
 }
+// O mesmo, a partir do número da casa.
+function positionCell(el,i,e){const p=Cartography.at(i,e);positionGrid(el,p.x,p.y,e)}
 function paintAtlas(s){
  drawLayers(s)
  if(mapMode==="area"&&areaCenter)showAreaPreview(areaCenter)
@@ -9,12 +11,13 @@ function paintAtlas(s){
  board.classList.toggle('hex',hex)
  if(hex){
  const canvas=ui.el(board,'canvas',null,'lattice')
- canvas.width=1480;canvas.height=1480/1.5
+ // Cada casa ocupa 80 px de largura no desenho, como no mapa padrão.
+ canvas.width=80*(Cartography.cols(e)+.5);canvas.height=canvas.width/Cartography.ratio(e)
  const g=canvas.getContext('2d')
  g.strokeStyle='#ffffff48';g.lineWidth=1.3;g.fillStyle=s.gm?'#0a192990':'#0a1929'
  const fog=new Set(s.fog),shade=new Set(s.shade||[])
- for(let i=0;i<216;i++){
- const [u,v]=Cartography.point(i%18,Math.floor(i/18),e)
+ for(let i=0;i<Cartography.size(e);i++){
+ const {x,y}=Cartography.at(i,e),[u,v]=Cartography.point(x,y,e)
  g.beginPath()
  for(const [dx,dy] of [[0,-2],[1,-1],[1,1],[0,2],[-1,1],[-1,-1]])g.lineTo(u*canvas.width+40*dx,v*canvas.height+80*dy/3)
  g.closePath();if(fog.has(i))g.fill();else if(shade.has(i)){g.save();g.fillStyle='#03060d80';g.fill();g.restore()}if(board.classList.contains('grid'))g.stroke()
@@ -23,7 +26,7 @@ function paintAtlas(s){
  }
  for(const b of e.blocks){
  const wall=ui.el(board,'span',b.type==='wall'?'▦':b.type==='door'?'◆':b.type==='secret'?'▦':'◇','obstacle '+b.type)
- positionGrid(wall,b.cell%18,Math.floor(b.cell/18),e)
+ positionCell(wall,b.cell,e)
  }
  if(mapMode)board.querySelectorAll('.token').forEach(t=>t.style.pointerEvents='none')
 }
@@ -90,20 +93,20 @@ function paintCell(p){
  firstPoint=p;onGrid(p,0,'A','measure paintAnchor');modeBar.textContent='Clique no canto oposto.';return
  }
  const start=firstPoint||p
- commitPaint({from:start.x+18*start.y,to:p.x+18*p.y,layer:layerPick.value,kind:brushPick.value})
+ commitPaint({from:Cartography.cell(start,state.ext),to:Cartography.cell(p,state.ext),layer:layerPick.value,kind:brushPick.value})
 }
 function drawLayers(s){
  const e=s.ext
  if(!e.tiles?.length)return
  const canvas=ui.el(board,'canvas',null,'lattice paintedTiles')
  board.prepend(canvas)
- canvas.width=1480;canvas.height=987
+ canvas.width=80*(Cartography.cols(e)+.5);canvas.height=canvas.width/Cartography.ratio(e)
  const ctx=canvas.getContext('2d'),hex=Cartography.hex(e)
  const order=Object.keys(Layers.names)
  const palettes={stone:['#4c515c','#838b90'],wood:['#633b25','#ae7747'],sand:['#977047','#dec38a'],grass:['#35553c','#698551'],water:['#13526b','#359fae']}
  const sprites={tree:'🌲',bush:'🌿',table:'🪑',bed:'🛏️',chest:'📦',torch:'🔥',rock:'🪨'}
  for(const {cell,kind,layer} of [...e.tiles].sort((a,b)=>order.indexOf(a.layer)-order.indexOf(b.layer))){
- const [u,v]=Cartography.point(cell%18,Math.floor(cell/18),e)
+ const {x:cx,y:cy}=Cartography.at(cell,e),[u,v]=Cartography.point(cx,cy,e)
  ctx.save();ctx.translate(u*canvas.width,v*canvas.height)
  if(layer==='floor'){
  const gradient=ctx.createLinearGradient(-40,-40,40,40)
@@ -142,16 +145,16 @@ window.clearAreaPreview=()=>{
 }
 function showAreaPreview(p){
  clearAreaPreview()
- if(p.x<0||p.y<0||p.x>=18||p.y>=12)return
+ if(!Cartography.inside(p,state.ext))return
  areaCenter=p
  const directed=areaShape==='cone'||areaShape==='line',origin=directed?areaOrigin():null
  if(directed&&!origin){modeBar.textContent='Selecione no grupo a peça que conjura.';return}
  const cells=Cartography.area(p,areaRadius,state.ext,state.gm?[]:state.fog,areaShape,origin&&{x:origin.x,y:origin.y})
  for(const i of cells){
  const el=ui.el(board,'span',null,'areaPreview')
- positionGrid(el,i%18,Math.floor(i/18),state.ext)
+ positionCell(el,i,state.ext)
  }
- const names=state.party.filter(c=>cells.includes(c.x+c.y*18)).map(c=>c.name)
+ const names=state.party.filter(c=>cells.includes(Cartography.cell(c,state.ext))).map(c=>c.name)
  const metres=(areaRadius*1.5).toLocaleString('pt-BR')+' m',size=areaShape==='sphere'?'Raio '+metres:areaShape==='cube'?'Cubo de '+metres:shapeNames[areaShape]+' de '+metres+' a partir de '+origin.name
  modeBar.textContent=cells.length?size+' · '+(names.join(', ')||'Nenhum alvo visível'):directed?'Clique em outra casa para apontar a direção':'Centro indisponível'
  if(state.gm&&names.length)button(modeBar,'Resolver área',()=>resolveArea(p,cells,areaRadius,areaShape,origin?.id))
@@ -196,7 +199,7 @@ function resolveArea(center,cells,radius,shape='sphere',originId){
  const dc=ui.input(grid,'CD',15,'number')
  const success=ui.select(grid,'Em caso de sucesso',['Metade do dano','Nenhum dano'])
  ui.desc(body,'Confira o alcance, o espaço e os alvos, inclusive aliados. Ajuste resistências e bônus especiais antes de aplicar. Fichas manuais começam com bônus zero.')
- const rows=party.filter(t=>cells.includes(t.x+18*t.y)).map(t=>{
+ const rows=party.filter(t=>cells.includes(Cartography.cell(t,state.ext))).map(t=>{
  const row=ui.row(body)
  const include=ui.input(row,t.name+' · '+t.hp+' PV','','checkbox');include.checked=true
  const bonus=ui.input(row,'Bônus',0,'number')

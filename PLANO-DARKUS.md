@@ -247,12 +247,12 @@ Os livros das pastas Downloads\D&D e BibliotecaElfica serviram de referência. N
 ## 20. Inventário visual
 
 - [ ] Exibir equipamentos no corpo do personagem e mover itens por arrastar e soltar.
-- [ ] Permitir recipientes aninhados com cálculo automático de peso e capacidade.
+- [x] Permitir recipientes aninhados com cálculo automático de peso e capacidade.
 - [ ] Controlar qualidade, durabilidade, identificação mágica e maldições ocultas.
 - [x] Implementar trocas entre personagens e cofre compartilhado (Jogo → Trocas e cofre). Item equipado precisa ser desequipado antes. Em combate, só para quem está ao lado.
 - [x] Identificação mágica e maldições ocultas: o mestre cadastra nome verdadeiro, qualidade, usos e maldição de um item da mochila. O jogador vê o nome de fachada até a identificação.
 
-**Ficou faltando:** boneco com os equipamentos no corpo e arrastar e soltar, recipientes dentro de recipientes com capacidade e durabilidade que diminui com o uso.
+**Ficou faltando:** boneco com os equipamentos no corpo e arrastar e soltar e durabilidade que diminui com o uso.
 
 ## 21. Exploração e sobrevivência
 

@@ -55,7 +55,10 @@ function take(t,name,qty){
  must(!item.on||qty<(Number(item.qty)||1),'Desequipe '+name+' antes de passar adiante.')
  item.qty=(Number(item.qty)||1)-qty
  writeGear(t,list.filter(i=>i.qty>0))
- return {name:item.name,qty,weight:Number(item.weight)||0,ac:Number(item.ac)||0,on:false}
+ // O recipiente vai com a capacidade; o que estava dentro dele fica solto com quem deu (o "in" aponta para um id que sumiu).
+ const out={name:item.name,qty,weight:Number(item.weight)||0,ac:Number(item.ac)||0,on:false}
+ if(Number(item.cap)>0){out.cap=Number(item.cap);if(item.fixed)out.fixed=true}
+ return out
 }
 function put(t,item){
  const list=readGear(t),same=list.find(i=>i.name===item.name&&!i.on)

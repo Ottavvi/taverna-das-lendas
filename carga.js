@@ -66,6 +66,42 @@ const Encumbrance=(()=>{
  else{Object.assign(out,{status:'Pesado demais',level:'bad',speed:0});out.lines.push('Acima do limite de empurrar ou arrastar.')}
  return out
  }
- return {SIZES,calc,heavy35,sizeOf,speedMetres,lbs}
+ // Recipientes do SRD (capacidade em libras). A Bolsa Devoradora pesa sempre 15 lb, com o que tiver dentro.
+ const CONTAINERS=[[/bag of holding|bolsa (devoradora|sem fundo|de carga)/,500,true],[/backpack|mochila/,30],[/chest|\bbau\b/,300],[/basket|\bcest[oa]\b/,40],[/sack|\bsaco\b/,30],[/pouch|\bbolsa\b/,6]]
+ function containerFor(name){
+ const n=norm(name)
+ for(const [re,cap,fixed] of CONTAINERS)if(re.test(n))return {cap,fixed:!!fixed}
+ return null
+ }
+ // Mochila em árvore: cada item pode estar dentro de um recipiente (campo "in" com o id dele).
+ // Devolve o peso total carregado e as linhas na ordem de exibição, com a profundidade e o conteúdo de cada recipiente.
+ function pack(items){
+ const byId=new Map(items.filter(i=>i.id).map(i=>[i.id,i]))
+ const parent=i=>i.in&&i.in!==i.id&&byId.get(i.in)?.cap>0?byId.get(i.in):null
+ // Um item cujo recipiente leva de volta a ele mesmo (ciclo) fica solto.
+ const loose=i=>{for(let p=parent(i),n=0;p;p=parent(p),n++){if(p===i||n>items.length)return true}return false}
+ const children=new Map()
+ for(const i of items){const p=!loose(i)&&parent(i);const k=p?p.id:'';if(!children.has(k))children.set(k,[]);children.get(k).push(i)}
+ const rows=[]
+ function walk(i,depth){
+ const row={item:i,depth,inner:0,total:0,over:false};rows.push(row)
+ for(const c of children.get(i.id)||[])row.inner+=walk(c,depth+1)
+ row.total=i.weight*i.qty+(i.fixed?0:row.inner)
+ row.over=i.cap>0&&row.inner>i.cap
+ return row.total
+ }
+ let total=0
+ for(const i of children.get('')||[])total+=walk(i,0)
+ return {total,rows}
+ }
+ // Pode guardar o item "id" dentro de "target"? Não dentro de si mesmo nem de algo que está dentro dele.
+ function canMove(items,id,target){
+ if(!target)return true
+ const byId=new Map(items.map(i=>[i.id,i])),t=byId.get(target)
+ if(!t||!(t.cap>0)||target===id)return false
+ for(let p=t,n=0;p&&n<=items.length;p=byId.get(p.in),n++)if(p.id===id)return false
+ return true
+ }
+ return {SIZES,calc,heavy35,sizeOf,speedMetres,lbs,containerFor,pack,canMove}
 })()
 if(typeof module!=='undefined')module.exports=Encumbrance

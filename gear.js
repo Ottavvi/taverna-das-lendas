@@ -31,13 +31,20 @@ function wearSet(set){
  if(gearSave(items)){ac.value=v;sheetRules.update()}
  if(missing.length)alert('Fora da mochila: '+missing.join(', ')+'.')
 }
+// Cada item ganha um id curto, usado pelos recipientes ("in" aponta para o id do recipiente).
+function gearIds(items){
+ const used=new Set(items.map(i=>i.id).filter(Boolean))
+ for(const i of items)while(!i.id||used.has(i.id)&&items.find(x=>x.id===i.id)!==i){i.id=Math.random().toString(36).slice(2,6);used.add(i.id)}
+ return items
+}
 function gearSave(items){
- const data=JSON.stringify(items)
+ const data=JSON.stringify(gearIds(items))
  if(data.length>4000){alert('Limite da mochila atingido. Use o inventário em texto para mais itens.');return false}
  gearStore.value=data;drawGear();return true
 }
 function toggleEquipment(items,i){
  const item=items[i]
+ if(!item.on&&item.in)return alert('Tire '+item.name+' do recipiente antes de equipar.')
  const ac=sheet.elements.ac,delta=(item.on?-1:1)*item.ac
  const v=+ac.value+delta
  if(v>99||v< -99)return alert('Ajuste a CA antes de equipar.')
@@ -45,9 +52,9 @@ function toggleEquipment(items,i){
  if(gearSave(items)){ac.value=v;sheetRules.update()}
 }
 function drawGear(){
- const items=equipment()
+ const items=gearIds(equipment())
  gearView.replaceChildren()
- const weight=items.reduce((sum,i)=>sum+i.weight*i.qty,0)
+ const packed=Encumbrance.pack(items),weight=packed.total
  const ed=edition.value
  // Um select vazio vem como '0' de fichas antigas.
  for(const el of [vals.size,vals.quadruped,vals.encVariant])if(el.selectedIndex<0)el.selectedIndex=0
@@ -60,12 +67,32 @@ function drawGear(){
  if(load.capacity){const bar=ui.el(box,'i');bar.style.setProperty('--fill',Math.min(100,weight/load.capacity*100)+'%')}
  }else ui.el(gearView,'b',weight.toLocaleString('pt-BR')+' lb')
  if(items.length)drawSets(items)
- for(const [i,item] of items.entries()){
+ const containers=items.filter(x=>x.cap>0)
+ for(const row of packed.rows){
+ const item=row.item,i=items.indexOf(item)
  const line=ui.row(gearView)
- ui.el(line,'span',item.qty+' × '+item.name+' · '+item.weight+' lb/un. · CA '+signed(item.ac))
+ if(row.depth)line.style.paddingLeft=row.depth*18+'px'
+ let text=(row.depth?'↳ ':'')+item.qty+' × '+item.name+' · '+item.weight+' lb/un. · CA '+signed(item.ac)
+ if(item.cap>0)text+=' · leva '+Encumbrance.lbs(row.inner)+' de '+item.cap+' lb'+(item.fixed?' (não pesa)':'')
+ const label=ui.el(line,'span',text)
+ if(row.over){label.style.color='#e08a7a';label.title='Acima da capacidade do recipiente'}
+ // Guardar em outro recipiente (ou carregar solto)
+ const options=[['','Solto'],...containers.filter(c=>Encumbrance.canMove(items,item.id,c.id)).map(c=>[c.id,'Em '+c.name])]
+ if(options.length>1||item.in){
+ const where=ui.el(line,'select');where.title='Onde está guardado'
+ for(const [v,t] of options)where.add(new Option(t,v))
+ where.value=item.in||''
+ where.onchange=()=>{
+ if(item.on&&where.value){where.value='';return alert('Desequipe '+item.name+' antes de guardar.')}
+ if(where.value)item.in=where.value;else delete item.in
+ gearSave(items)
+ }
+ }
  button(line,item.on?'Desequipar':'Equipar',()=>toggleEquipment(items,i))
  button(line,'Retirar',()=>{
  if(item.on)return alert('Desequipe primeiro para remover o bônus.')
+ // O que estava dentro fica onde o recipiente estava.
+ for(const x of items)if(x.in===item.id){if(item.in)x.in=item.in;else delete x.in}
  items.splice(i,1);gearSave(items)
  })
  }
@@ -91,9 +118,16 @@ function gearDialog(base='',mass=0){
  const {d,body}=ui.dialog('Item da mochila')
  const label=ui.input(body,'Nome',base),g=ui.cols(body),qty=ui.input(g,'Quantidade',1,'number'),weight=ui.input(g,'Peso por unidade (lb)',mass,'number'),ac=ui.input(g,'Ajuste de CA ao equipar',0,'number')
  ui.desc(body,'Indique a diferença para a CA atual. O bônus é aplicado uma vez ao equipar. Salve a ficha para manter a mudança.')
+ // Recipiente: mochila, bolsa, saco, baú… Os do SRD já vêm com a capacidade.
+ const box=ui.cols(body),cap=ui.input(box,'Capacidade como recipiente (lb, 0 = não é)',0,'number')
+ const fixed=ui.select(box,'Peso do conteúdo',[['0','Soma ao peso'],['1','Não pesa (bolsa mágica)']])
+ const guess=()=>{const c=Encumbrance.containerFor(label.value);if(c){cap.value=c.cap;fixed.value=c.fixed?'1':'0';if(c.fixed&&!+weight.value)weight.value=15}}
+ guess();label.addEventListener('change',guess)
  ui.action(body,'Adicionar',()=>{
- if(!label.value.trim()||!Number.isInteger(+qty.value)||+qty.value<1||+weight.value<0||!Number.isInteger(+ac.value))throw Error('Confira o nome e os números.')
- if(gearSave([...equipment(),{name:label.value.trim().slice(0,70),qty:+qty.value,weight:+weight.value,ac:+ac.value,on:false}]))d.close()
+ if(!label.value.trim()||!Number.isInteger(+qty.value)||+qty.value<1||+weight.value<0||!Number.isInteger(+ac.value)||!(+cap.value>=0))throw Error('Confira o nome e os números.')
+ const item={name:label.value.trim().slice(0,70),qty:+qty.value,weight:+weight.value,ac:+ac.value,on:false}
+ if(+cap.value>0){item.cap=+cap.value;if(fixed.value==='1')item.fixed=true}
+ if(gearSave([...equipment(),item]))d.close()
  })
 }
 button(equipmentGroup,'+ Item',()=>gearDialog())

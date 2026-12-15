@@ -41,10 +41,11 @@ const sessions=new Map(),attempts=new Map()
 const derive=(pass,salt)=>new Promise((ok,no)=>crypto.scrypt(pass,salt,64,(e,h)=>e?no(e):ok(h)))
 function check(test,error='Ação não permitida'){if(!test)throw new Error(error)}
 // Pedidos do túnel (Cloudflare) chegam por uma porta própria, só em 127.0.0.1.
-// Eles vêm da internet: nunca contam como "neste computador", e o IP real vem no cabeçalho do Cloudflare.
+// Eles vêm da internet: nunca contam como "neste computador". O IP real vem no cabeçalho do túnel:
+// CF-Connecting-IP (Cloudflare) ou o último endereço de X-Forwarded-For (localhost.run e outros), que é o que o túnel acrescentou.
 const TUNNEL_PORT=Number(process.env.TUNNEL_PORT)||3211
 const isLocal=req=>!req.tunnel&&req.socket.remoteAddress==='127.0.0.1'
-const clientIp=req=>req.tunnel?String(req.headers['cf-connecting-ip']||'túnel'):req.socket.remoteAddress
+const clientIp=req=>req.tunnel?String(req.headers['cf-connecting-ip']||String(req.headers['x-forwarded-for']||'').split(',').pop().trim()||'túnel'):req.socket.remoteAddress
 const handler=async(req,res)=>{
  const send=(obj,status=200)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
  try{

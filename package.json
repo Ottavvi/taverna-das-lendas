@@ -1,4 +1,9 @@
 {
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node ferramentas/testes.cjs"
+  },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.17.3",
     "@tesseract.js-data/eng": "^1.0.0",

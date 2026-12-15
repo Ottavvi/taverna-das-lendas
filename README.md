@@ -30,11 +30,11 @@ Em outros sistemas: `ssh -R 80:127.0.0.1:3211 nokey@localhost.run` com o servido
 ## Testes
 
 ```
-node test-acesso.cjs   # o que cada perfil vê e pode fazer
-node test-grimorio.cjs # magias, lendários e covil
+npm test               # todos os testes, com resumo no fim
+npm test -- grimorio   # só os que têm "grimorio" no nome
 ```
 
-Há 23 conjuntos de testes (`test-*.cjs`).
+São 25 arquivos de teste (`test.cjs` e `test-*.cjs`). O GitHub roda todos a cada envio, no Windows e no Linux.
 
 ## Licenças
 

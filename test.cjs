@@ -135,6 +135,12 @@ await player('/community',{action:'accept',to:'mestre'})
 await gm('/community',{action:'message',to:'jogador',text:'oi'})
 assert.equal((await player('/community')).messages.at(-1).text,'oi')
 const geom=require('./geometry.js')
+// Áreas: quadrado 3x3, hexágono de 7, casa excluída e parede bloqueando (vieram do antigo preview-area.cjs).
+{const center={x:4,y:4}
+assert.equal(geom.area(center,1,{}).length,9)
+assert.equal(geom.area(center,1,{grid:'Hexagonal'}).length,7)
+assert.equal(geom.area(center,1,{},[76]).length,0)
+assert.ok(!geom.area(center,3,{blocks:[{cell:77,type:'wall'}]}).includes(78))}
 for(const grid of ['Hexagonal','Quadrada']){
  for(let y=0;y<12;y++)for(let x=0;x<18;x++){
  const pos=geom.point(x,y,{grid})

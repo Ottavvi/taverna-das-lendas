@@ -214,8 +214,9 @@ async function run(){
  let shielded=false
  for(let i=0;i<60&&!shielded;i++){
  st=await gm(room,{action:'attack',id:id('Ogro'),target:id('Ana'),mode:'normal',bonus:0,count:1,sides:6,extra:0,factor:1,apply:true,turnKey:st.turnKey})
- if(st.turn===id('Ana'))st=await gm(room,{action:'next',turnKey:st.turnKey})
+ // A reação pendente vem antes de passar o turno: com ela aberta, o servidor recusa o "next".
  const view=await ana(room)
+ if(!view.pending&&st.turn===id('Ana'))st=await gm(room,{action:'next',turnKey:st.turnKey})
  if(view.pending){
  assert.ok(view.pending.choices.includes('Escudo arcano'),'Escudo arcano aparece quando +5 basta')
  st=await ana(room,{action:'resolveReaction',id:id('Ana'),event:view.pending.id,choice:'Escudo arcano'})
@@ -252,5 +253,5 @@ async function run(){
 server.listen(0,'127.0.0.1',async()=>{
  try{await run();console.log('Todos os testes do grimório e dos lendários passaram.')}
  catch(e){console.error(e);process.exitCode=1}
- finally{server.close();fs.rmSync(dir,{recursive:true,force:true})}
+ finally{server.close();process.chdir(__dirname);fs.rmSync(dir,{recursive:true,force:true})}
 })

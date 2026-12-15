@@ -111,5 +111,5 @@ async function run(){
 server.listen(0,'127.0.0.1',async()=>{
  try{await run();console.log('Todos os testes de campanha passaram.')}
  catch(e){console.error(e);process.exitCode=1}
- finally{server.close();fs.rmSync(dir,{recursive:true,force:true})}
+ finally{server.close();process.chdir(__dirname);fs.rmSync(dir,{recursive:true,force:true})}
 })

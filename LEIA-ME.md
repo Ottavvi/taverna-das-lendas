@@ -84,7 +84,7 @@ Para conferir: node test-origem.cjs e node test-carga.cjs
 ## Quarta rodada
 
 - **Regras táticas** (Escudo → Regras táticas do mapa):
-  - Cobertura: uma criatura no caminho de um ataque dá +2 na CA (meia cobertura). Na 3.5 são +4, só contra ataques à distância.
+  - Cobertura: uma criatura, mesa, cama, baú ou arbusto no caminho de um ataque dá +2 na CA (meia cobertura); árvore ou rocha dá +5 (três quartos). Várias fontes não somam: vale a melhor. Na 3.5 são +4, só contra ataques à distância.
   - Flanqueamento: um aliado do lado oposto do alvo dá +2 no ataque na 3.5. Na 5e, é a regra opcional de vantagem, desligada até o mestre ativar.
   - Ataque de oportunidade: quando alguém sai do alcance de um inimigo durante o combate, o diário avisa.
   - Tudo aparece na explicação da rolagem.

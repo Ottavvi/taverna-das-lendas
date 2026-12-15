@@ -276,12 +276,13 @@ Os livros das pastas Downloads\D&D e BibliotecaElfica serviram de referência. N
 
 - [x] Exibir ao mestre, opcionalmente, chances de acerto e dano médio.
 - [x] Automatizar ataques de oportunidade (aviso), cobertura por criaturas e flanqueamento conforme a edição.
-- [ ] Cobertura por objetos do cenário (três quartos e total parcial) e alcance maior que 1,5 m para ataques de oportunidade.
+- [x] Cobertura por objetos do cenário (meia e três quartos).
+- [ ] Alcance maior que 1,5 m para ataques de oportunidade.
 - [x] Armas de haste com 3 m de alcance no ataque (bloco 4) e ações das criaturas do bestiário como botões de ataque (Mestre → Ações das criaturas).
 - [ ] Modelar combate montado, aéreo, subaquático e naval e batalhas em massa.
 - [x] Atualizar a ficha ao transformar personagens em combate (Formas alternativas) e configurar comportamentos de chefes (fases, ações lendárias e covil, bloco 4).
 
-**Ficou faltando:** objetos do cenário que dão cobertura, ataques de oportunidade com alcance maior, combate montado, aéreo, subaquático e naval e batalhas em massa.
+**Ficou faltando:** cobertura total (impedir o alvo), ataques de oportunidade com alcance maior, combate montado, aéreo, subaquático e naval e batalhas em massa.
 
 ## 24. Memórias da campanha
 

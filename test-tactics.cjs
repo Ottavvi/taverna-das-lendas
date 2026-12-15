@@ -35,4 +35,31 @@ s.party[1].reacted=true
 assert.deepEqual(T.provoked(s,s.party[0],{x:5,y:5},{x:3,y:5}),[],'reação já usada')
 s.round=0;s.party[1].reacted=false
 assert.deepEqual(T.provoked(s,s.party[0],{x:5,y:5},{x:3,y:5}),[],'fora de combate não avisa')
-console.log('OK · cobertura, flanqueamento e ataques de oportunidade')
+// Cobertura por objetos do cenário: meia (+2) por móveis, três quartos (+5) por árvore e rocha; vale a melhor
+const tile=(x,y,kind,layer='furniture')=>({cell:x+18*y,kind,layer})
+s={edition:'5e',party:[tok('Arqueira',2,5),tok('Orc',8,5,true)],ext:{tiles:[tile(5,5,'table')]}}
+r=T.evaluate(s,s.party[0],s.party[1],false)
+assert.equal(r.ac,2);assert.match(r.lines[0],/^Meia cobertura por Mesa · CA \+2$/)
+s.ext.tiles.push(tile(6,5,'tree','plants'))
+r=T.evaluate(s,s.party[0],s.party[1],false)
+assert.equal(r.ac,5,'árvore e mesa no caminho: só a árvore conta');assert.match(r.lines[0],/^Três quartos de cobertura por Árvore · CA \+5$/)
+s.party.splice(1,0,tok('Guerreiro',4,5))
+assert.equal(T.evaluate(s,s.party[0],s.party[2],false).ac,5,'criatura (+2) e árvore (+5) não somam')
+s.ext.tiles=[tile(5,5,'table')]
+r=T.evaluate(s,s.party[0],s.party[2],false)
+assert.equal(r.ac,2);assert.match(r.lines[0],/Meia cobertura por Mesa, Guerreiro/)
+// Objeto na casa de quem ataca ou do alvo não protege; tocha e piso não são cobertura
+s={edition:'5e',party:[tok('Arqueira',2,5),tok('Orc',8,5,true)],ext:{tiles:[tile(2,5,'table'),tile(8,5,'bed'),tile(5,5,'torch','objects'),tile(4,5,'stone','floor')]}}
+assert.equal(T.evaluate(s,s.party[0],s.party[1],false).ac,0)
+// Fora da linha não conta; corpo a corpo adjacente não tem cobertura
+s.ext.tiles=[tile(5,7,'tree','plants')]
+assert.equal(T.evaluate(s,s.party[0],s.party[1],false).ac,0)
+s={edition:'5e',party:[tok('A',4,5),tok('Orc',5,5,true)],ext:{tiles:[tile(5,5,'tree','plants')]}}
+assert.equal(T.evaluate(s,s.party[0],s.party[1],true).ac,0)
+// 3.5: cobertura +4, seja móvel, árvore ou criatura
+s={edition:'3.5',party:[tok('A',2,5),tok('Orc',8,5,true)],ext:{tiles:[tile(5,5,'rock','objects')]}}
+r=T.evaluate(s,s.party[0],s.party[1],false);assert.equal(r.ac,4);assert.match(r.lines[0],/^Cobertura por Rocha · CA \+4$/)
+// A regra de cobertura desligada vale também para objetos
+s={edition:'5e',lendas:{tactics:{cover:false}},party:[tok('A',2,5),tok('Orc',8,5,true)],ext:{tiles:[tile(5,5,'tree','plants')]}}
+assert.equal(T.evaluate(s,s.party[0],s.party[1],false).ac,0)
+console.log('OK · cobertura, flanqueamento, ataques de oportunidade e cobertura por objetos do cenário')

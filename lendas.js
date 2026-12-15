@@ -209,7 +209,7 @@ async function shieldPanel(){
 
  const tactics=detailsBox(body,'Regras táticas do mapa')
  const tc=L().tactics||{}
- const cover=ui.input(tactics,'Cobertura: criaturas no caminho dão '+(third?'+4 contra ataques à distância':'+2 na CA (meia cobertura)'),'','checkbox');cover.checked=tc.cover!==false
+ const cover=ui.input(tactics,'Cobertura: criaturas e objetos do mapa no caminho dão '+(third?'+4 contra ataques à distância':'+2 (criaturas, móveis, baú, arbusto) ou +5 (árvore, rocha) na CA'),'','checkbox');cover.checked=tc.cover!==false
  const opp=ui.input(tactics,'Avisar no diário quando alguém sai do alcance de um inimigo (ataque de oportunidade)','','checkbox');opp.checked=tc.opportunity!==false
  const flank=ui.input(tactics,third?'Flanqueamento: +2 no ataque corpo a corpo (regra da 3.5)':'Flanqueamento: vantagem no corpo a corpo (regra opcional do Guia do Mestre)','','checkbox');flank.checked=!!tc.flanking
  ui.action(tactics,'Salvar regras táticas',()=>send({action:'lendasTactics',cover:cover.checked,opportunity:opp.checked,flanking:flank.checked}))

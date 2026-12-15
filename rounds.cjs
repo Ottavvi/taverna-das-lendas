@@ -83,6 +83,8 @@ function modifiers(c,target,mode,ed,near){
 }
 function defenses(s,t,p){
  if(!ready(t)||!s.round||!['2024','5e'].includes(s.edition))return []
+ // Conjuração pausada à espera da Contramágica (grimorio.cjs).
+ if(p.kind==='counter')return require('./grimorio.cjs').reactionSlot(t,s.edition,'counterspell',3)?['Contramágica']:[]
  const r=stats(t,s.edition)
  if(!r)return []
  const level=job=>r.classes.find(x=>x.job===job)?.n||0
@@ -95,6 +97,12 @@ function defenses(s,t,p){
  const item=r.benefits.resources.find(x=>x.key==='superiority')
  if(item&&Number(opts.json(t.fields.poolSpent).superiority||0)<item.max)choices.push('Aparar')
  }
+ // Repreensão Infernal: quem sofre dano e continua de pé responde contra o atacante a até 18 m, se o vê.
+ const attacker=p.attacker&&s.party.find(x=>x.id===p.attacker)
+ if(attacker&&attacker!==t&&p.damage>0&&Number(t.hp)>p.damage){
+ const geo=require('./geometry.js')
+ if(geo.dist(t,attacker,s.ext||{})<=12&&!geo.obstructed(t,attacker,s.ext||{},false)&&require('./grimorio.cjs').reactionSlot(t,s.edition,'hellish-rebuke'))choices.push('Repreensão Infernal')
+ }
  return choices
 }
 function defer(s,t,p){
@@ -106,6 +114,7 @@ function defer(s,t,p){
 function view(s,gm,user){
  const p=s.pending,t=s.party.find(x=>x.id===p?.target)
  if(!t||!gm&&t.owner!==user)return
+ if(p.kind==='counter')return {id:p.id,target:t.id,kind:'counter',spell:p.spellName,slot:p.slot,caster:s.party.find(x=>x.id===p.caster)?.name,choices:defenses(s,t,p)}
  return {id:p.id,target:t.id,damage:p.damage,choices:defenses(s,t,p)}
 }
 function resolve(s,t,a,adjust,draw=side=>crypto.randomInt(1,side+1)){
@@ -132,6 +141,8 @@ function resolve(s,t,a,adjust,draw=side=>crypto.randomInt(1,side+1)){
  t.reacted=true
  }
  if(damage)adjust(t,-damage)
+ // O dano entra primeiro; a resposta em fogo vem depois.
+ if(key==='Repreensão Infernal')note=require('./grimorio.cjs').rebuke(s,t,s.party.find(x=>x.id===p.attacker))
  const entry=s.log.find(x=>x[4]===p.logId)
  if(entry?.[5])Object.assign(entry[5],{done:true,applied:damage,waiting:false,reactionLabel:key==='Passar'?'':key+note+(key==='Esquiva sobrenatural'?' (÷ 2, arredondado para baixo)':''),breakdown:(entry[5].breakdown||'').replace('Aguardando reação',key)})
  const dc=s.edition==='2024'?Math.min(30,Math.max(10,Math.floor(damage/2))):Math.max(10,Math.floor(damage/2))

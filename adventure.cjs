@@ -46,7 +46,12 @@ function act(s,a,c,gm,user,hidden){
  if(require('./aid').apply(s,a,c,gm,user,hidden,adjust))return true
  if(a.turnKey!==undefined)must(a.turnKey===s.turnKey,'O turno mudou. Abra o combate novamente.')
  switch(a.action){
- case 'resolveReaction':owner();turns.resolve(s,c,a,adjust);break
+ case 'resolveReaction':
+ owner()
+ // Conjuração pausada pela Contramágica: o grimório decide se a magia continua.
+ if(s.pending?.kind==='counter')require('./grimorio.cjs').counter(s,a,c,gm,user,require('./lendas.cjs').data(s))
+ else turns.resolve(s,c,a,adjust)
+ break
  case 'spendReaction':owner();must(s.round&&s.edition!=='3.5'&&turns.ready(c),'Reação indisponível.');c.reacted=true;break
  case 'endSong':owner();must(c.aid?.courage&&!c.aid.courage.rounds);c.aid.courage.rounds=5;break
  case 'begin':
@@ -223,7 +228,7 @@ function act(s,a,c,gm,user,hidden){
  const applied=Math.max(0,Math.floor(damage.total*factor)-reduction)
  Object.assign(info,{damage,factor,reduction,applied,done:!!(gm&&a.apply)})
  if(info.done&&applied){
- if(!hidden(c)&&!hidden(target)&&turns.defer(s,target,{damage:applied,raw:damage.total,factor,melee:near,critical:crit,ac:defense,attack:r.total})){
+ if(!hidden(c)&&!hidden(target)&&turns.defer(s,target,{damage:applied,raw:damage.total,factor,melee:near,critical:crit,ac:defense,attack:r.total,attacker:c.id})){
  info.done=false;info.waiting=true;info.breakdown+=' · Aguardando reação'
  }else adjust(target,-applied)
  }

@@ -94,7 +94,7 @@ Os livros das pastas Downloads\D&D e BibliotecaElfica serviram de referência. N
 
 - [x] Integrar o grimório e os equipamentos aos efeitos de combate e preencher automaticamente alcance, custo e alvos de cada magia.
 - [x] Condições das magias por alvo, com nova salvaguarda no fim do turno e fim junto com a concentração de quem conjurou.
-- [ ] Reações de magia: Contramágica e Repreensão Infernal (Escudo arcano já funciona).
+- [x] Reações de magia: Escudo arcano, Contramágica (regras de 2014 e 2024) e Repreensão Infernal.
 - [ ] Completar os gatilhos de ações e reações, duração por rodada, morte e efeitos condicionais de cada edição.
 - [x] Chefes por fases, ações lendárias, Resistência lendária e ações de covil.
 - [x] Variantes e elites de criaturas.
@@ -104,7 +104,7 @@ Os livros das pastas Downloads\D&D e BibliotecaElfica serviram de referência. N
 - [x] Variantes e elites: PV em porcentagem, CA, lacaio de 1 PV, sugestões Elite, Chefe solo e Enfraquecida, com volta ao original.
 - [x] Tesouro do encontro: divide as PO entre as fichas escolhidas e manda o resto para o tesouro do grupo. A distribuição de XP já existia em Encontros.
 
-**Ficou faltando:** Contramágica e Repreensão Infernal como reações, gatilhos de todas as ações e reações de classe, efeitos condicionais por edição, tabela de dificuldade revisada para 2024 e 3.5 e tesouro sorteado por ND (as tabelas de tesouro do Guia do Mestre não estão no SRD).
+**Ficou faltando:** gatilhos de todas as ações e reações de classe, efeitos condicionais por edição, tabela de dificuldade revisada para 2024 e 3.5 e tesouro sorteado por ND (as tabelas de tesouro do Guia do Mestre não estão no SRD).
 
 ## 5. Mapas e masmorras
 

@@ -6,8 +6,13 @@
  const p=state.pending
  if(p){
  const target=state.party.find(t=>t.id===p.target)
+ if(p.kind==='counter'){
+ heading(body,(p.caster||'Alguém')+' está conjurando '+p.spell+(p.slot?' ('+p.slot+'º círculo)':' (truque)'))
+ ui.desc(body,(target?.name||'Quem reage')+' pode usar Contramágica (espaço de 3º círculo ou maior). Passar deixa a magia acontecer sem gastar a reação.')
+ }else{
  heading(body,(target?.name||'Alvo')+' · '+p.damage+' de dano pendente')
  ui.desc(body,'Confira se o alvo vê o atacante e se o equipamento permite a reação. Passar aplica o dano sem gastar a reação.')
+ }
  const row=ui.row(body)
  for(const choice of [...p.choices,'Passar'])ui.action(row,choice,()=>send({action:'resolveReaction',event:p.id,id:p.target,choice}))
  }
@@ -22,5 +27,5 @@
  }
  ui.desc(body,'Ataque de oportunidade fica em Combate. Verifique o gatilho e alcance antes da rolagem.')
  })
- window.roundBadge=()=>{b.textContent=state?.pending?'Reações · dano pendente':'Reações';b.classList.toggle('gold',!!state?.pending)}
+ window.roundBadge=()=>{b.textContent=state?.pending?(state.pending.kind==='counter'?'Reações · Contramágica?':'Reações · dano pendente'):'Reações';b.classList.toggle('gold',!!state?.pending)}
 })()

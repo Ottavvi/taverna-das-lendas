@@ -121,21 +121,93 @@ function apply(s,res,e,dc,legend){
 }
 
 function data(l){l.casts??=[];return l}
-// Espaço de magia mais baixo disponível para uma reação (Escudo arcano).
-function reactionSlot(t,ed,index){
+// Espaço de magia mais baixo disponível para uma reação (Escudo arcano, Repreensão Infernal, Contramágica),
+// a partir do círculo mínimo da magia.
+function reactionSlot(t,ed,index,min=1){
  if(!auto(t,ed)||ed==='3.5')return null
  if(!G.has(t.fields,book().catalog,index))return null
  try{
  const r=rules.calc(t.fields,t.role),spent=require('./options.js').json(t.fields.poolSpent)
- return require('./progression.js').summary(t.fields,r).resources.filter(x=>x.spell&&G.poolLevel(x,r.pact)>=1&&Number(spent[x.key]||0)<x.max)
- .sort((x,y)=>G.poolLevel(x,r.pact)-G.poolLevel(y,r.pact))[0]||null
+ const pool=require('./progression.js').summary(t.fields,r).resources.filter(x=>x.spell&&G.poolLevel(x,r.pact)>=min&&Number(spent[x.key]||0)<x.max)
+ .sort((x,y)=>G.poolLevel(x,r.pact)-G.poolLevel(y,r.pact))[0]
+ return pool?{...pool,level:G.poolLevel(pool,r.pact)}:null
  }catch{return null}
 }
-function spendReaction(t,ed,index){
- const pool=reactionSlot(t,ed,index)
+function spendReaction(t,ed,index,min=1){
+ const pool=reactionSlot(t,ed,index,min)
  if(!pool)throw Error('Sem espaço de magia para a reação.')
  const r=rules.calc(t.fields,t.role)
  return require('./situational.js').spend(t.fields,require('./progression.js').summary(t.fields,r).resources,[{cost:pool.key,name:pool.name,attempt:true}],true).join(' · ')
+}
+
+// Repreensão Infernal: quem sofreu o dano responde com fogo em quem o atacou (salvaguarda de Destreza, metade se passar).
+function rebuke(s,t,attacker){
+ const ed=s.edition,pool=reactionSlot(t,ed,'hellish-rebuke')
+ const x=book().byIndex.get('hellish-rebuke'),info=casterInfo(s,t,G.profile(x,{edition:ed}))
+ const spent=spendReaction(t,ed,'hellish-rebuke')
+ const p=G.profile(x,{slot:pool.level,level:info?.r?.n||1,mod:info?.mod||0,edition:ed})
+ const dmg=roll(p.formula,die),save=roll(d20('normal',saveBonus(attacker,ed,1)),die),passed=save.total>=info.dc
+ const factor=factorFor(s,attacker,p.damageType)
+ const value=Math.floor((passed?Math.floor(dmg.total/2):dmg.total)*factor)
+ enqueue(s,attacker.name,'Salvaguarda de Destreza · Repreensão Infernal',save,{dc:info.dc,outcome:passed?'Sucesso':'Falha'})
+ enqueue(s,t.name,'Repreensão Infernal · '+attacker.name,dmg,{breakdown:p.formula+' · '+p.damageType+(passed?' · metade':'')+(factor!==1?' · × '+factor:'')})
+ if(value)adjust(attacker,-value)
+ return ' · '+pool.level+'º círculo · '+spent+' · '+attacker.name+' '+(passed?'passou':'falhou')+' (CD '+info.dc+') e sofreu '+value+' de dano de '+p.damageType
+}
+
+// Contramágica: quem conjura perto de um inimigo que conhece a magia e tem espaço de 3º círculo
+// para antes de gastar o espaço e de escolher os alvos. A conjuração continua (ou não) na resposta.
+// Marca interna de conjuração retomada depois da Contramágica. Um Symbol não vem num JSON, então o jogador não consegue pular a reação.
+const RESUMED=Symbol('retomada')
+function counterspeller(s,c,ed){
+ if(!s.round||ed==='3.5')return null
+ return s.party.find(t=>t!==c&&!!t.npc!==!!c.npc&&turns.ready(t)&&geo.dist(t,c,s.ext||{})<=12&&!geo.obstructed(t,c,s.ext||{},false)&&reactionSlot(t,ed,'counterspell',3))||null
+}
+function counter(s,a,c,gm,user,l){
+ const p=s.pending,ed=s.edition
+ must(c&&(gm||c.owner===user),'Selecione um personagem seu.')
+ must(p.id===a.event&&p.target===c.id,'Esta reação já foi resolvida ou é de outro personagem.')
+ must(a.choice==='Passar'||turns.defenses(s,c,p).includes(a.choice),'Reação indisponível.')
+ const caster=s.party.find(t=>t.id===p.caster)
+ delete s.pending
+ let countered=false
+ if(a.choice==='Contramágica'){
+ const pool=reactionSlot(c,ed,'counterspell',3),spent=spendReaction(c,ed,'counterspell',3)
+ c.reacted=true
+ const info=casterInfo(s,c,G.profile(book().byIndex.get('counterspell'),{edition:ed}))
+ let text
+ if(!caster)text='quem conjurava saiu da mesa'
+ else if(ed==='2024'){
+ // 2024: quem conjura faz uma salvaguarda de Constituição contra a CD de quem reage.
+ const r=roll(d20('normal',saveBonus(caster,ed,2)),die)
+ countered=r.total<info.dc
+ enqueue(s,caster.name,'Salvaguarda de Constituição · Contramágica',r,{dc:info.dc,outcome:countered?'Falha':'Sucesso'})
+ text=caster.name+' '+(countered?'falhou':'passou')+' na salvaguarda de Constituição (CD '+info.dc+')'
+ }else if(p.slot<=pool.level){
+ countered=true;text='anula sozinha (magia de '+(p.slot||0)+'º círculo, Contramágica de '+pool.level+'º)'
+ }else{
+ // 2014: magia de círculo maior pede um teste do atributo de conjuração contra CD 10 + círculo.
+ const dc=10+p.slot,r=roll(d20('normal',info.mod),die)
+ countered=r.total>=dc
+ enqueue(s,c.name,'Teste de conjuração · Contramágica',r,{dc,outcome:countered?'Sucesso':'Falha'})
+ text='teste de conjuração contra CD '+dc+' · '+(countered?'conseguiu':'não conseguiu')
+ }
+ s.log.push([c.name,'Contramágica ('+pool.level+'º círculo) · '+spent+' · '+text+' · '+p.spellName+(countered?' foi anulada':' continua')])
+ }
+ if(!caster)return true
+ if(countered){
+ // 2014: o espaço de quem conjurou é gasto mesmo assim. 2024: não é gasto.
+ if(ed!=='2024'&&p.cast.pool)try{
+ const pools=require('./progression.js').summary(caster.fields,rules.calc(caster.fields,caster.role)).resources,pool=pools.find(r=>r.spell&&r.key===p.cast.pool)
+ if(pool)s.log.push([caster.name,p.spellName+' anulada · '+require('./situational.js').spend(caster.fields,pools,[{cost:pool.key,name:pool.name,attempt:true}],true).join(' · ')])
+ }catch{}
+ return true
+ }
+ // Retoma a conjuração como foi pedida. Se ela não for mais possível (alvo saiu do alcance etc.), desfaz só ela.
+ const before=structuredClone(s)
+ try{act(s,{...p.cast,[RESUMED]:true},caster,p.gm,p.user,l)}
+ catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);s.log.push([caster.name,p.spellName+' não pôde ser concluída: '+e.message])}
+ return true
 }
 
 function act(s,a,c,gm,user,l){
@@ -152,6 +224,16 @@ function act(s,a,c,gm,user,l){
  must(!s.round||!turns.held(c),'Quem conjura está incapacitado.')
  const slot=x.level?int(a.slot??x.level,x.level,legacy?x.level:9):0
  const base=G.profile(x,{edition:ed})
+ // Contramágica: um inimigo perto pode reagir antes de a magia acontecer.
+ const reactor=!a[RESUMED]&&counterspeller(s,c,ed)
+ if(reactor){
+ must(!s.pending,'Resolva a reação pendente.')
+ const {action,id,spell,slot:sl,pool,mode,modes,mod,dc,bonus,x:px,y:py,targets,factors,apply}=a
+ s.pending={kind:'counter',id:crypto.randomUUID(),target:reactor.id,caster:c.id,spellName:base.name,slot,gm,user,
+ cast:{action,id,spell,slot:sl,pool,mode,modes,mod,dc,bonus,x:px,y:py,targets,factors,apply}}
+ s.log.push([c.name,'Começa a conjurar '+base.name+(slot?' ('+slot+'º círculo)':' (truque)')+' · '+reactor.name+' pode responder com Contramágica'])
+ return true
+ }
  const info=casterInfo(s,c,base)
  const m=info&&!info.none?info.mod:int(a.mod??0,-10,20)
  const p=G.profile(x,{slot,level:info?.r?.n||Number(c.fields?.level)||1,mod:m,edition:ed})
@@ -278,4 +360,4 @@ function view(l,gm,user){
  data(l)
  return {casts:gm?l.casts:l.casts.filter(x=>x.by===user).map(x=>({id:x.id,spell:x.spell,caster:x.caster,at:x.at,waiting:true}))}
 }
-module.exports={reactionSlot,spendReaction,act,after,view,resolve,apply,casterInfo,saveBonus,book,monster}
+module.exports={reactionSlot,spendReaction,rebuke,counter,act,after,view,resolve,apply,casterInfo,saveBonus,book,monster}
